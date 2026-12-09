@@ -1,7 +1,7 @@
 // Anti-abuse layer. Three defenses stacked:
 // 1. Per-API-key sliding-window (for authenticated /api/v1/* traffic)
 // 2. Per-IP sliding-window (for anonymous public endpoints — main defense against burn attacks)
-// 3. Global daily cost ceiling (kills all Gemini calls once daily budget breached — configurable via env)
+// 3. Global daily cost ceiling (kills all AI calls once daily budget breached — configurable via env)
 
 const RL: Map<string, number[]> = new Map();
 const IP_RL: Map<string, number[]> = new Map();
@@ -20,8 +20,8 @@ const PLAN_LIMITS: Record<string, { perMinute: number; perDay: number }> = {
 // Anonymous (no-auth) limits per public endpoint category.
 // Chosen so a legit user is never blocked but a bot can't run up a bill.
 const ANON_LIMITS: Record<string, { perMinute: number; perHour: number; perDay: number }> = {
-  "gemini-cheap": { perMinute: 5, perHour: 30, perDay: 100 },   // material-wizard, materials-chat, quote-dfm, cad-diff, make-vs-buy
-  "gemini-vision": { perMinute: 1, perHour: 3, perDay: 5 },     // reverse-engineer — expensive Pro Vision calls
+  "ai-cheap": { perMinute: 5, perHour: 30, perDay: 100 },      // material-wizard, materials-chat, quote-dfm, cad-diff, make-vs-buy
+  "ai-vision": { perMinute: 1, perHour: 3, perDay: 5 },        // reverse-engineer — expensive Opus vision calls
   "compute": { perMinute: 20, perHour: 200, perDay: 1000 },     // pure-compute endpoints (quote engine, tolerance, dfm/advanced)
   "auth": { perMinute: 5, perHour: 20, perDay: 100 },           // signup / login — throttle credential stuffing + account farming
   "spam": { perMinute: 3, perHour: 15, perDay: 50 },            // contact / reviews / promo / referral — no-cost but abusable
@@ -70,10 +70,10 @@ export function ipFromRequest(req: Request): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
-// Global daily Gemini cost ceiling — kill-switch to cap max daily spend.
-// Set GEMINI_DAILY_BUDGET_USD in env to enable (e.g. 50 = shut off at $50/day).
+// Global daily AI cost ceiling — coarse anon kill-switch on top of the per-user token wallet.
+// Set AI_DAILY_BUDGET_USD in env to enable (e.g. 50 = shut off at $50/day).
 export function checkDailyBudget(estimatedCostCents: number): { ok: boolean; reason?: string; spentCents: number; capCents: number } {
-  const capUsd = Number(process.env.GEMINI_DAILY_BUDGET_USD || "0");
+  const capUsd = Number(process.env.AI_DAILY_BUDGET_USD || "0");
   if (!capUsd) return { ok: true, spentCents: DAILY_COST_CENTS.cents, capCents: 0 };
   const capCents = capUsd * 100;
   const today = new Date().toISOString().slice(0, 10);
@@ -82,7 +82,7 @@ export function checkDailyBudget(estimatedCostCents: number): { ok: boolean; rea
     DAILY_COST_CENTS.cents = 0;
   }
   if (DAILY_COST_CENTS.cents + estimatedCostCents > capCents) {
-    return { ok: false, reason: "Daily Gemini budget ceiling reached — service resumes tomorrow UTC", spentCents: DAILY_COST_CENTS.cents, capCents };
+    return { ok: false, reason: "Daily AI budget ceiling reached — service resumes tomorrow UTC", spentCents: DAILY_COST_CENTS.cents, capCents };
   }
   DAILY_COST_CENTS.cents += estimatedCostCents;
   return { ok: true, spentCents: DAILY_COST_CENTS.cents, capCents };

@@ -1,9 +1,12 @@
-// Weekly AI-generated blog post. Uses Gemini to write a real DFM/materials/
+// Weekly AI-generated blog post. Uses Claude to write a real DFM/materials/
 // manufacturing article about a rotating topic list. Result is emailed to
 // hello@ so an editor can review + commit as a real blog post — we don't
 // auto-publish to avoid AI-slop reputation risk. Set to Monday 12:00 UTC.
+// Internal, cron-token-gated editorial op funded by the owner's own key —
+// not a user-facing free tool, so it runs Claude directly (not wallet-metered).
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email";
+import { MODELS } from "@/lib/ai";
 
 const TOPICS = [
   "How to design snap-fit clips that survive 10,000+ cycles",
@@ -32,9 +35,9 @@ export async function GET(req: Request) {
   }
 
   const topic = pickTopic();
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.ANTHROPIC_API_KEY;
   if (!key) {
-    return NextResponse.json({ ok: false, error: "GEMINI_API_KEY not set" }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "ANTHROPIC_API_KEY not set" }, { status: 500 });
   }
 
   const prompt = `Write a 600-800 word engineering blog post titled: "${topic}"
@@ -50,20 +53,14 @@ Requirements:
 Return only the article body as markdown. No frontmatter.`;
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${key}`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2000 },
-        }),
-        cache: "no-store",
-      }
-    );
-    const data = await res.json();
-    const draft = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    const { default: Anthropic } = await import("@anthropic-ai/sdk");
+    const client = new Anthropic({ apiKey: key });
+    const resp = await client.messages.create({
+      model: MODELS.standard,
+      max_tokens: 2000,
+      messages: [{ role: "user", content: prompt }],
+    });
+    const draft = resp.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("").trim();
     if (!draft) throw new Error("no draft returned");
 
     // Email the draft to editorial for review

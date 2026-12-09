@@ -10,11 +10,12 @@
     "seed:stripe": "tsx scripts/seed-stripe-products.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@capacitor/cli": "^8.5.0",
     "@capacitor/core": "^8.5.0",
     "@capacitor/ios": "^8.5.0",
     "@clerk/nextjs": "^7.7.6",
-    "@google/generative-ai": "^0.24.1",
+    "@crimson-bench/core": "0.1.0",
     "@react-three/drei": "^9.121.4",
     "@react-three/fiber": "^8.17.10",
     "@types/bcryptjs": "^2.4.6",

@@ -1,4 +1,5 @@
 import { SignUp } from "@clerk/nextjs";
+import { LegalConsent } from "@crimson-bench/core/legal";
 import { Container, Section } from "@/components/Card";
 import type { Metadata } from "next";
 
@@ -14,6 +15,11 @@ export default function SignUpPage() {
         </div>
         <div className="flex justify-center">
           <SignUp appearance={{ elements: { rootBox: "w-full", card: "w-full" } }} />
+        </div>
+        {/* Versioned legal consent (BUILD-SPEC §3.6). Shown at every signup; the acceptance is
+            recorded (version + server timestamp) when the account is created. */}
+        <div className="mt-6 flex justify-center">
+          <LegalConsent appName="3DBuildBot" required={false} className="max-w-sm" />
         </div>
       </Container>
     </Section>

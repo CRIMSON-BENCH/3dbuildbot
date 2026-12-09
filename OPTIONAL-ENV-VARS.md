@@ -12,8 +12,8 @@ Redeploy after adding any batch of env vars (Deployments → ⋯ → Redeploy �
 
 Adds real safety-nets + admin ability without needing any third-party signup beyond what you already have.
 
-### `GEMINI_DAILY_BUDGET_USD`
-- **What it enables:** Kill-switch that stops all Gemini AI calls when daily spend hits the ceiling. Belt-and-suspenders on top of the Google Cloud budget cap you already set.
+### `AI_DAILY_BUDGET_USD`
+- **What it enables:** Coarse kill-switch that stops all AI (Claude) calls when the day's estimated spend hits the ceiling. A belt-and-suspenders guard on top of the per-user token wallet (the primary economic control).
 - **Where to get it:** Nowhere — just pick a number. Recommended: `10` (= $10/day cap). Adjust to comfort.
 - **Value format:** integer (e.g. `10`, `25`, `50`)
 
@@ -125,7 +125,7 @@ Turn `/api/cad/translate` and `/api/onshape/oauth` from scaffolds into working e
 
 | ✅ Already added | Where you got it |
 |---|---|
-| `GEMINI_API_KEY` | https://aistudio.google.com/app/apikey |
+| ⚠️ `ANTHROPIC_API_KEY` — **NOT set yet; add before any live AI** | https://console.anthropic.com/ → API keys (replaces the removed `GEMINI_API_KEY`) |
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Stripe → Webhooks → 3dbuildbot-production → Signing secret |

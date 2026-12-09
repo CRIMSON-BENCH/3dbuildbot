@@ -13,8 +13,8 @@ Live: https://www.3dbuildbot.com
 - Next.js 15 App Router · React 19 · TypeScript strict
 - Tailwind CSS · dark-mode-first
 - File-backed JSON DB with automatic Postgres switchover (`@vercel/postgres`)
-- Bcrypt + jose JWT session cookies (HTTP-only)
-- Google Gemini 2.5 (Flash + Pro Vision) with rate-limit + budget guards
+- Clerk authentication — the shared Crimson Bench SSO org (`@clerk/nextjs`)
+- Claude (Anthropic) product AI — tiered Haiku/Sonnet/Opus, metered through the shared token wallet via `@crimson-bench/core/ai`, with rate-limit + budget guards
 - Stripe checkout · subscriptions · webhooks
 - Three.js CAD viewer + occt-import-js WASM for STEP parsing
 - jsPDF for compliance packet generation (CoC · AS9102 · CMM · material cert)

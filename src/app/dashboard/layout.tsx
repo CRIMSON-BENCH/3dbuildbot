@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser, logout } from "@/lib/auth";
+import { SignOutButton } from "@clerk/nextjs";
+import { getCurrentUser } from "@/lib/auth";
 import { Container } from "@/components/Card";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
-
-  async function signOut() {
-    "use server";
-    await logout();
-    redirect("/");
-  }
+  if (!user) redirect("/sign-in");
 
   const links = [
     { href: "/dashboard", label: "Overview" },
@@ -51,11 +46,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
                   {l.label}
                 </Link>
               ))}
-              <form action={signOut}>
+              <SignOutButton redirectUrl="/">
                 <button type="submit" className="w-full text-left px-3 py-2 rounded-lg text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
                   Sign out
                 </button>
-              </form>
+              </SignOutButton>
             </nav>
           </aside>
           <main className="flex-1 min-w-0">{children}</main>

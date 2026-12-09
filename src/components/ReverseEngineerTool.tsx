@@ -79,7 +79,7 @@ export function ReverseEngineerTool() {
         <div className="rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50/50 dark:bg-brand-950/20 p-5 space-y-4 animate-fade-in">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300">Analysis {result.usingMock ? "· mock (add GEMINI_API_KEY for live)" : "· Gemini 2.5 Pro Vision"}</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300">Analysis {result.usingMock ? "· free preview (sign in + add tokens for live)" : "· Claude Opus Vision"}</div>
               <div className="text-sm font-semibold mt-1">Confidence: {Math.round(result.analysis.confidence * 100)}%</div>
             </div>
           </div>
