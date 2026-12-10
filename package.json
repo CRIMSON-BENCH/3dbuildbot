@@ -37,6 +37,8 @@
     "stripe": "^22.5.0",
     "svix": "^1.99.1",
     "three": "^0.171.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.7.8",
     "three-stdlib": "^2.36.1",
     "tsx": "^4.23.12",
     "zod": "^4.4.3"
