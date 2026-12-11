@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "3DBuildBot — Instant Quote & Text-to-3D",
+  "version": "1.0.0",
+  "description": "Quote parts and generate printable 3D models from text, right from your browser.",
+  "action": { "default_popup": "popup.html", "default_title": "3DBuildBot" },
+  "icons": { "128": "icon128.png" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.3dbuildbot.com/*"]
+}
