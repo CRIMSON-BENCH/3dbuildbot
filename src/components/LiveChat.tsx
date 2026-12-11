@@ -5,7 +5,7 @@ interface Msg { role: "user" | "model"; text: string; }
 
 export function LiveChat() {
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([{ role: "model", text: "Hi — I'm the 3DBuildBot AI engineer. Ask me anything about materials, processes, tolerances, or DFM. For account or order questions, I'll route you to a human." }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ role: "model", text: "Hi — I'm the 3DBuildBot AI engineer. Ask me anything about materials, processes, tolerances, or DFM. For account or order questions, I'll route you to a human. Engineering guidance here is AI-assisted — verify specs before you manufacture." }]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"ai" | "human">("ai");
@@ -45,7 +45,7 @@ export function LiveChat() {
       <div className="flex items-center justify-between p-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-sm font-semibold">3DBuildBot Chat</div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400">{mode === "ai" ? "AI engineer · Gemini" : "Route to human"}</div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400">{mode === "ai" ? "AI engineer · Claude" : "Route to human"}</div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setMode((m) => (m === "ai" ? "human" : "ai"))} className="text-[10px] px-2 py-1 rounded border border-slate-200 dark:border-slate-800">{mode === "ai" ? "Talk to human →" : "← AI mode"}</button>

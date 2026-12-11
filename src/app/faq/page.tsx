@@ -24,7 +24,7 @@ const FAQ_GROUPS: { heading: string; items: { q: string; a: string }[] }[] = [
     heading: "Materials + processes",
     items: [
       { q: "Which materials do you stock?", a: "20 materials with real spec sheets on /materials — 3DP: PLA, PETG, ABS, PC, PA12, PA11, PA-CF, TPU, standard/tough/flexible SLA resins, Ti-64 DMLS. Machining: Aluminum 6061/7075, Stainless 303/304/316L/17-4, Titanium Grade 2/5, Delrin, PEEK, Ultem, Inconel 718." },
-      { q: "How do I pick the right material?", a: "Try our AI Material Wizard at /tools/material-wizard. Enter your load, environment, and application; Gemini ranks materials with reasoning. Or browse by property on /materials — sortable by tensile, density, glass transition, cost." },
+      { q: "How do I pick the right material?", a: "Try our AI Material Wizard at /tools/material-wizard. Enter your load, environment, and application; Claude ranks materials with reasoning. Or browse by property on /materials — sortable by tensile, density, glass transition, cost." },
       { q: "Do you offer 5-axis CNC?", a: "Yes. 5-axis is our default routing for complex geometry. Simple prismatic parts route to 3-axis when it's meaningfully cheaper — the quote engine decides automatically." },
       { q: "Can you machine titanium and Inconel?", a: "Yes. Ti-6Al-4V (Grade 5) and Grade 23 (ELI, medical) both available. Inconel 625 and 718 for high-temp aerospace. Expect 5–15× the machining time vs aluminum — cost is dominated by tool wear on superalloys." },
     ],

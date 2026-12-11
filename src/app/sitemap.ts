@@ -8,7 +8,6 @@ import { ALL_GUIDES as GUIDES } from "@/data/guides";
 import { GLOSSARY } from "@/data/glossary";
 import { STATES } from "@/data/states";
 import { CITIES } from "@/data/cities";
-import { SCHOOLS_LARGE } from "@/data/schools-large";
 import { MACHINES } from "@/data/machines";
 import { PERSONAS } from "@/data/personas";
 import { SOLVERS } from "@/data/solvers";
@@ -78,11 +77,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const s of STATES) urls.push({ url: `${BASE}/locations/${s.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
   for (const c of CITIES) urls.push({ url: `${BASE}/locations/${c.stateSlug}/${c.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.5 });
 
-  // Universities + colleges + community colleges
-  for (const u of SCHOOLS_LARGE) {
-    if (u.type === "university" || u.type === "college" || u.type === "community-college") urls.push({ url: `${BASE}/education/university/${u.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.5 });
-    if (u.type === "high-school") urls.push({ url: `${BASE}/education/high-school/${u.stateAbbr.toLowerCase()}/${u.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.4 });
-  }
+  // Per-school education pages are intentionally omitted from the sitemap: they are templated
+  // (name/location-only variance) and noindex under SEO-CONTENT-PLAYBOOK §5 until fleshed out with
+  // unique per-school substance. The /education/universities hub above stays indexed. Re-add these
+  // once a school cluster is approved (§9) and the pages carry genuine, non-templated detail.
 
   // Partner recruitment SEO
   urls.push({ url: `${BASE}/for-shops`, lastModified: now, changeFrequency: "weekly", priority: 0.8 });

@@ -138,7 +138,7 @@ These aren't fixed SKUs in Stripe — each quote creates a one-off `price_data` 
 | 109 | Assembly split & sub-assembly quoting | 1x | $199 | SMB |
 | 110 | BOM ingestion & auto-quote service | 1x | $99 setup | SMB |
 | 111 | Tolerance stack-up analysis | 1x | $299 | SMB |
-| 112 | Thermal FEA lite (Gemini + solver) | 1x | $499 | SMB |
+| 112 | Thermal FEA lite (Claude + solver) | 1x | $499 | SMB |
 | 113 | Structural FEA lite | 1x | $499 | SMB |
 | 114 | Prototype iteration bundle (3 revs) | 1x | $899 | SMB |
 | 115 | Bridge-tooling program design | 1x | $2,500 | ENT |
@@ -236,7 +236,7 @@ Pre-designed printable parts. Buyer picks color/material at checkout. Small reve
 | 185 | API Enterprise (unlimited + PunchOut) | mo | Custom, from $2,000/mo | ENT |
 | 186 | Webhook add-on | mo | $29/mo | DEV |
 | 187 | Additional 1,000 quotes overage | usage | $29 per 1K | DEV |
-| 188 | Additional Gemini AI calls | usage | $0.10/call | DEV |
+| 188 | Additional Claude AI calls | usage | $0.10/call | DEV |
 | 189 | Custom rate-limit override | mo | +$99/mo | SMB |
 | 190 | API premium support | mo | $299/mo | ENT |
 

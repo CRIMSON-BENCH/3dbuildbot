@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   const key = await auth(req);
   if (!key) return NextResponse.json({ error: "unauthorized", detail: "Missing or invalid Bearer API key" }, { status: 401 });
   // Per-key sliding-window rate limit — prevents any single API key from
-  // hammering Gemini and degrading shared quota for other paying customers.
+  // hammering Claude and degrading shared quota for other paying customers.
   // Plan tier drives the limit; team lookup falls back to "free" if missing.
   const team = await db.teams.findById(key.teamId);
   const plan = team?.plan ?? "free";
@@ -43,8 +43,8 @@ export async function POST(req: Request) {
   if (!rate.ok) {
     return NextResponse.json({ error: "rate_limited", detail: `Rate limit exceeded for plan '${plan}'`, retry_after_sec: rate.retryAfterSec }, { status: 429, headers: { ...rlHeaders, ...(rate.retryAfterSec ? { "retry-after": String(rate.retryAfterSec) } : {}) } });
   }
-  // Global Gemini budget kill-switch — belt-and-suspenders on top of the
-  // billing cap set at the Gemini API console.
+  // Global Claude budget kill-switch — belt-and-suspenders on top of the
+  // billing cap set at the Claude API console.
   const budget = checkDailyBudget(1); // ~$0.001 per analyzeDfm call
   if (!budget.ok) {
     return NextResponse.json({ error: "service_unavailable", detail: budget.reason }, { status: 503 });

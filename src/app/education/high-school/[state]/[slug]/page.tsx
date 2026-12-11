@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `3DBuildBot for ${s.name} — STEM & Engineering Support`,
     description: `${s.name} FIRST Robotics teams, engineering pathway students, and STEM programs get free credit and student pricing.`,
+    // Anti-thin gate (SEO-CONTENT-PLAYBOOK §5): templated per-school page, name/location-only
+    // variance. Kept live for direct links; noindex until it carries unique per-school substance.
+    robots: { index: false, follow: true },
   };
 }
 

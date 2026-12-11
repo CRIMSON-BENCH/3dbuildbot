@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container, Section } from "@/components/Card";
 import { TextTo3DTool } from "@/components/TextTo3DTool";
+import { AiDisclaimer } from "@/components/AiDisclaimer";
 import { webApplicationLd, howToLd, faqLd, jsonLdString } from "@crimson-bench/core/seo";
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default function TextTo3DPage() {
         </div>
 
         <TextTo3DTool />
+        <AiDisclaimer className="mt-3" />
 
         <div className="mt-12 grid md:grid-cols-3 gap-6">
           {HOWTO.map((s, i) => (

@@ -6,6 +6,7 @@ import { Badge } from "./Card";
 import { parseCad, type ParsedCad } from "@/lib/cad-parse";
 import { MATERIALS } from "@/data/materials";
 import { UpsellNudges } from "./UpsellNudges";
+import { AiDisclaimer } from "./AiDisclaimer";
 
 // Processes flagged `instant: false` route to a hand-quote CTA instead of
 // live pricing — the partner-shop side for those isn't wired for automated
@@ -279,6 +280,7 @@ export function QuoteWidget() {
                       </li>
                     ))}
                   </ul>
+                  <AiDisclaimer className="mt-2" />
                 </div>
               )}
 

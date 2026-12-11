@@ -17,6 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `3DBuildBot for ${s.name} — Engineering Manufacturing`,
     description: `${s.name} engineering students, research labs, and student teams get $50 free credit and 25% off first orders. .edu email verification.`,
+    // Anti-thin gate (SEO-CONTENT-PLAYBOOK §5): these per-school pages share one template and
+    // differ only by name/location — not a unique, indexable answer yet. Kept live for direct
+    // .edu campaign links, but noindex until fleshed out with genuine per-school substance.
+    robots: { index: false, follow: true },
   };
 }
 

@@ -1,20 +1,20 @@
 # 100 Novel Features Nobody Else Has (SEO-Focused)
 _Draft, 2026-08-16 · brainstormed to complement FEATURES.md_
 
-Every feature below is designed to (1) not exist at any competitor, (2) naturally generate indexable pages / freshness signals, and (3) be buildable with Gemini + Next.js.
+Every feature below is designed to (1) not exist at any competitor, (2) naturally generate indexable pages / freshness signals, and (3) be buildable with Claude + Next.js.
 
 ## 1. AI-Powered Interactive Tools
 
-1. **STL Whisperer** — Upload any STL and Gemini narrates print-readiness in plain English with a shareable diagnostic URL. _SEO: every upload creates `/analysis/[hash]` indexed with the model's fingerprint keywords._ [AI-tool + UGC]
-2. **Photo-to-Print** — Snap a broken part, Gemini Vision proposes replacement geometry + material + process. _SEO: `/fix/[category]/[hash]` pages rank for "replace broken [thing]"._ [AI-tool]
+1. **STL Whisperer** — Upload any STL and Claude narrates print-readiness in plain English with a shareable diagnostic URL. _SEO: every upload creates `/analysis/[hash]` indexed with the model's fingerprint keywords._ [AI-tool + UGC]
+2. **Photo-to-Print** — Snap a broken part, Claude vision proposes replacement geometry + material + process. _SEO: `/fix/[category]/[hash]` pages rank for "replace broken [thing]"._ [AI-tool]
 3. **Napkin Sketch to CAD** — Draw on paper, upload, get parametric STEP back. _SEO: `/sketches/` becomes a Pinterest-style discovery hub._ [AI-tool + UGC]
-4. **Patent-to-Prototype** — Paste a USPTO patent number, Gemini extracts figures and quotes a printable prototype. _SEO: `/patents/[patent-number]` catches every patent search._ [AI-tool + Content-engine]
-5. **BOM Explainer** — Drop a BOM CSV, Gemini flags which lines are cheaper to 3D print vs source. _SEO: `/bom-review/[hash]` captures "should I 3D print [part]"._ [AI-tool + Calculator]
-6. **RFQ Autopilot** — Forward supplier emails to a magic address, Gemini drafts counter-quotes with margin analysis. _SEO: anonymized case pages at `/rfq-battles/`._ [AI-tool + B2B]
-7. **Design-Intent Reverser** — Upload a mesh, Gemini describes probable function, load paths, and failure modes. _SEO: `/reverse-engineer/[hash]` populated with descriptive text._ [AI-tool + Education]
-8. **Materials Chat** — Conversational Gemini agent on our full materials datasheets. _SEO: every 20th convo becomes a canonical Q&A page at `/ask/[slug]`._ [AI-tool + Content-engine]
+4. **Patent-to-Prototype** — Paste a USPTO patent number, Claude extracts figures and quotes a printable prototype. _SEO: `/patents/[patent-number]` catches every patent search._ [AI-tool + Content-engine]
+5. **BOM Explainer** — Drop a BOM CSV, Claude flags which lines are cheaper to 3D print vs source. _SEO: `/bom-review/[hash]` captures "should I 3D print [part]"._ [AI-tool + Calculator]
+6. **RFQ Autopilot** — Forward supplier emails to a magic address, Claude drafts counter-quotes with margin analysis. _SEO: anonymized case pages at `/rfq-battles/`._ [AI-tool + B2B]
+7. **Design-Intent Reverser** — Upload a mesh, Claude describes probable function, load paths, and failure modes. _SEO: `/reverse-engineer/[hash]` populated with descriptive text._ [AI-tool + Education]
+8. **Materials Chat** — Conversational Claude agent on our full materials datasheets. _SEO: every 20th convo becomes a canonical Q&A page at `/ask/[slug]`._ [AI-tool + Content-engine]
 9. **Tolerance Translator** — Paste customer tolerance callouts, get equivalent achievable specs across our processes. _SEO: `/tolerance/[spec]/fdm-vs-sls`._ [AI-tool + Vertical-tool]
-10. **Print-or-Machine Advisor** — Upload part + volume + deadline → Gemini recommends process with cost/time tradeoff. _SEO: `/decisions/[hash]` shareable pages engineering managers link internally._ [AI-tool + Calculator]
+10. **Print-or-Machine Advisor** — Upload part + volume + deadline → Claude recommends process with cost/time tradeoff. _SEO: `/decisions/[hash]` shareable pages engineering managers link internally._ [AI-tool + Calculator]
 
 ## 2. Engineering Calculators & Simulators
 
@@ -58,7 +58,7 @@ Every feature below is designed to (1) not exist at any competitor, (2) naturall
 ## 5. Community & UGC
 
 41. **PartBook** — Users publish their prints with settings, materials, cost, story. _SEO: `/parts/[slug]` accumulates long-tail model-name searches._ [UGC + Community]
-42. **Design Reviews Open House** — Post your part, get community + Gemini critique with public thread. _SEO: `/review/[hash]` "review my 3d print"._ [UGC + Community]
+42. **Design Reviews Open House** — Post your part, get community + Claude critique with public thread. _SEO: `/review/[hash]` "review my 3d print"._ [UGC + Community]
 43. **Print-of-the-Week Voting** — Weekly showcase; winners get free reprint + press. _SEO: `/potw/[YYYY-Wxx]` archive freshness._ [Community + Content-engine]
 44. **Ask an Engineer AMA Log** — Monthly AMAs transcribed to indexable pages. _SEO: `/ama/[expert]/[date]` expert-name searches._ [Community + Education]
 45. **Print-Setting Marketplace** — Users sell tuned .3mf profiles; buyers rate outcomes. _SEO: `/profiles/[printer]/[material]` tuning searches._ [UGC + Vertical-tool]
@@ -129,6 +129,6 @@ Every feature below is designed to (1) not exist at any competitor, (2) naturall
 95. **SAM.gov Contract-Vehicle Explainer** — For each GSA schedule / IDIQ we're on, a page. _SEO: `/gov/[vehicle]` federal buyer traffic._ [B2B + Content-engine]
 96. **Purchase-Order Template Library** — Free PO templates by industry with our SKU codes prefilled. _SEO: `/po-template/[industry]`._ [B2B + Content-engine]
 97. **Vendor Onboarding Package Generator** — Enter buyer's system (Ariba/Coupa) → pre-filled onboarding docs. _SEO: `/onboard/[system]`._ [B2B + AI-tool]
-98. **Procurement Manager AI Advisor** — Gemini agent trained on buyer scenarios. _SEO: `/advisor/[scenario]`._ [AI-tool + B2B]
+98. **Procurement Manager AI Advisor** — Claude agent trained on buyer scenarios. _SEO: `/advisor/[scenario]`._ [AI-tool + B2B]
 99. **DUNS & NAICS Certification Checker** — Enter DUNS, see which of our certs match their reqs. _SEO: `/qualify/[duns]` inbound buyer traffic._ [B2B + Live-data]
 100. **Reciprocal Supplier Discovery** — We publish our subcontractor tiers publicly; they link back. _SEO: `/network/[supplier]` reciprocal backlink engine._ [B2B + Community]

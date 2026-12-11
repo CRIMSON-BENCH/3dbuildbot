@@ -1,0 +1,53 @@
+name: Build macOS App (Desktop)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-build-macos
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Build .dmg (signed + notarized when APPLE_* secrets are set)
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ./build-dmg.sh
+
+      - name: Upload .dmg to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v0.1.0
+          files: desktop/src-tauri/target/release/bundle/dmg/*.dmg
+          fail_on_unmatched_files: true

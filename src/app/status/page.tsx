@@ -27,7 +27,7 @@ const COMPONENTS: { name: string; desc: string; check?: string }[] = [
   { name: "Quote engine", desc: "CAD parsing + instant pricing calculations" },
   { name: "Database", desc: "Users, orders, quotes, parts, teams", check: "db" },
   { name: "Payments (Stripe)", desc: "Checkout + subscription + webhook processing" },
-  { name: "AI services (Gemini)", desc: "DFM analysis + material wizard + reverse-engineer" },
+  { name: "AI services (Claude)", desc: "DFM analysis + material wizard + reverse-engineer" },
   { name: "Manufacturing pipeline", desc: "Partner shop routing + order tracking" },
   { name: "API v1", desc: "Public REST API for quote / order create / order status" },
 ];

@@ -82,7 +82,7 @@ export const PERSONAS: Persona[] = [
     useCases: [
       { title: "Cosplay props + LARP gear", body: "FDM PC or SLA for high-detail parts with paintable surfaces." },
       { title: "Custom tools + fixtures", body: "PA-CF nylon for strength, PA12 for standard use." },
-      { title: "Replacement household parts", body: "Upload photos → Gemini reverse-engineers a STEP → we print it. Broken dishwasher latches, obsolete fridge handles." },
+      { title: "Replacement household parts", body: "Upload photos → Claude reverse-engineers a STEP → we print it. Broken dishwasher latches, obsolete fridge handles." },
       { title: "Etsy / craft business prototypes", body: "Test one design before ordering 100 for your shop." },
     ],
     processes: ["FDM", "SLA", "SLS"],
@@ -103,7 +103,7 @@ export const PERSONAS: Persona[] = [
       "Terrified of ordering the wrong thing",
     ],
     useCases: [
-      { title: "AI Material Selection Wizard", body: "6 questions about your use case → top 3 materials ranked by Gemini." },
+      { title: "AI Material Selection Wizard", body: "6 questions about your use case → top 3 materials ranked by Claude." },
       { title: "AI DFM catches issues", body: "Thin walls, tool-access, warp risk — flagged before you hit Order." },
       { title: "Human engineer 30-min consult", body: "For $150 you can just talk to a real MFG engineer. No sales script." },
     ],

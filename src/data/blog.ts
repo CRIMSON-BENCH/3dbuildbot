@@ -261,7 +261,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { heading: "Instant-quote pricing models: real", paragraph: "Rule-based + ML-tuned pricing systems (like 3DBuildBot's) now handle 90%+ of quotes without engineer review. Trained on millions of past quotes + actual costs." },
       { heading: "Generative design: partial", paragraph: "AI-generated topology-optimized structures are real but require significant engineer curation. 'Design my part' remains a marketing pitch, not a workflow." },
       { heading: "Predictive maintenance: mixed", paragraph: "Works well on high-value machines (CNC spindle bearings). Doesn't work as well on low-value + varied equipment. ROI depends on machine cost + downtime cost." },
-      { heading: "AI-generated CAD assistants: emerging", paragraph: "Gemini/GPT-based DFM reviewers are now catching common design issues in real-time. 3DBuildBot's own AI DFM feedback catches most of the same issues a human engineer would." },
+      { heading: "AI-generated CAD assistants: emerging", paragraph: "LLM-based DFM reviewers are now catching common design issues in real-time. 3DBuildBot's own AI DFM feedback catches most of the same issues a human engineer would." },
     ],
     keywords: "AI manufacturing 2026 automated inspection generative design predictive maintenance",
     relatedPosts: ["how-we-cut-quote-time-from-hours-to-seconds"],

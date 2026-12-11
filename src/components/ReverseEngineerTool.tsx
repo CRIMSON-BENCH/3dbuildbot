@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
 import Link from "next/link";
+import { AiDisclaimer } from "./AiDisclaimer";
 
 interface Analysis {
   summary: string;
@@ -72,7 +73,7 @@ export function ReverseEngineerTool() {
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. dishwasher latch, drone motor mount" className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm" />
           </label>
         </div>
-        <div className="mt-4"><button onClick={submit} disabled={busy || files.length === 0} className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Analyzing with Gemini Vision…" : "Analyze part →"}</button></div>
+        <div className="mt-4"><button onClick={submit} disabled={busy || files.length === 0} className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Analyzing with Claude vision…" : "Analyze part →"}</button></div>
       </div>
 
       {result && (
@@ -109,6 +110,7 @@ export function ReverseEngineerTool() {
             <Link href={`/quote?material=${result.analysis.materialGuess}&process=${result.analysis.processRecommendation}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium">Quote a real part → </Link>
             <Link href="/book-a-call" className="ml-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium">Talk to an engineer</Link>
           </div>
+          <AiDisclaimer className="pt-1" />
         </div>
       )}
     </div>
