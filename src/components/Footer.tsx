@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PoweredByCrimsonBench } from "@crimson-bench/core/branding";
 import { NewsletterSignup } from "./NewsletterSignup";
 
 export function Footer() {
@@ -62,7 +63,10 @@ export function Footer() {
             <li><Link href="/contact" className="hover:text-brand-600 dark:hover:text-brand-400">Contact</Link></li>
             <li><Link href="/terms" className="hover:text-brand-600 dark:hover:text-brand-400">Terms</Link></li>
             <li><Link href="/privacy" className="hover:text-brand-600 dark:hover:text-brand-400">Privacy</Link></li>
-            <li><Link href="/refund" className="hover:text-brand-600 dark:hover:text-brand-400">Refund</Link></li>
+            <li><Link href="/cookies" className="hover:text-brand-600 dark:hover:text-brand-400">Cookies</Link></li>
+            <li><Link href="/acceptable-use" className="hover:text-brand-600 dark:hover:text-brand-400">Acceptable Use</Link></li>
+            <li><Link href="/refunds" className="hover:text-brand-600 dark:hover:text-brand-400">Refunds</Link></li>
+            <li><Link href="/dmca" className="hover:text-brand-600 dark:hover:text-brand-400">DMCA</Link></li>
           </ul>
         </div>
       </div>
@@ -76,7 +80,10 @@ export function Footer() {
       </div>
       <div className="border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs text-slate-500 dark:text-slate-500 space-y-2">
-          <p>© 2026 3DBuildBot. All rights reserved.</p>
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <p>© 2026 3DBuildBot. All rights reserved.</p>
+            <PoweredByCrimsonBench />
+          </div>
           <p><span className="font-medium">Legal disclaimer:</span> 3DBuildBot is a manufacturing services provider and does not provide engineering, legal, medical, or regulatory certification advice. Quotes and technical guidance are for informational purposes; all designs and specifications remain the responsibility of the customer's qualified engineering staff. Certifications listed reflect the operating status of 3DBuildBot facilities; individual orders may require additional documentation available on request.</p>
         </div>
       </div>
