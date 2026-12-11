@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { quoteId } from "@/lib/ids";
 import { quote as computeQuote } from "@/lib/quote-engine";
-import { analyzeDfm } from "@/lib/gemini";
+import { analyzeDfm } from "@/lib/product-ai";
 import { guard } from "@/lib/abuse-guard";
 
 const schema = z.object({
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   // Public quote endpoint — protect from abuse. Auth users get higher limits.
   const authed = await getCurrentUser();
   if (!authed) {
-    const blocked = guard(req, "gemini-cheap");
+    const blocked = guard(req, "ai-cheap");
     if (blocked) return blocked;
   }
   try {
@@ -40,7 +40,9 @@ export async function POST(req: Request) {
       if (paidCount >= 3) loyaltyDiscountPct = Math.min(15, 5 + (paidCount - 3) * 2);
     }
     const priced = computeQuote({ ...body, loyaltyDiscountPct });
-    const dfm = await analyzeDfm({ ...body, name: body.partName ?? "Untitled part" });
+    // Instant-quote DFM stays a free deterministic preview (no tokens) — the richer Claude
+    // DFM is the token-gated upgrade at POST /api/dfm.
+    const dfm = await analyzeDfm({ ...body, name: body.partName ?? "Untitled part" }, { preview: true });
 
     let saved = null;
     if (body.persist) {

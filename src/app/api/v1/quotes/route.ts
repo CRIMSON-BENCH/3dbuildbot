@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { quote as computeQuote } from "@/lib/quote-engine";
-import { analyzeDfm } from "@/lib/gemini";
+import { analyzeDfm } from "@/lib/product-ai";
 import { quoteId } from "@/lib/ids";
 import crypto from "crypto";
 import { checkRate, checkDailyBudget, rateLimitHeaders } from "@/lib/rate-limit";
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
       finish: body.finish,
       expedite: body.expedite,
     });
-    const dfm = await analyzeDfm({ ...body.part, name: body.part.name ?? "part", processSlug: body.process, materialSlug: body.material, quantity: body.quantity });
+    const dfm = await analyzeDfm({ ...body.part, name: body.part.name ?? "part", processSlug: body.process, materialSlug: body.material, quantity: body.quantity }, { preview: true });
     return NextResponse.json({
       id: quoteId(),
       unit_price_cents: priced.unitPriceCents,

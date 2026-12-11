@@ -7,14 +7,19 @@
     "build": "NODE_OPTIONS='--max-old-space-size=8192' next build",
     "start": "next start",
     "lint": "next lint",
-    "seed:stripe": "tsx scripts/seed-stripe-products.ts"
+    "seed:stripe": "tsx scripts/seed-stripe-products.ts",
+    "cap:sync": "cap sync",
+    "cap:open:ios": "cap open ios",
+    "cap:open:android": "cap open android"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@capacitor/android": "^8.5.0",
     "@capacitor/cli": "^8.5.0",
     "@capacitor/core": "^8.5.0",
     "@capacitor/ios": "^8.5.0",
     "@clerk/nextjs": "^7.7.6",
-    "@google/generative-ai": "^0.24.1",
+    "@crimson-bench/core": "0.1.0",
     "@react-three/drei": "^9.121.4",
     "@react-three/fiber": "^8.17.10",
     "@types/bcryptjs": "^2.4.6",
@@ -36,6 +41,8 @@
     "stripe": "^22.5.0",
     "svix": "^1.99.1",
     "three": "^0.171.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.7.8",
     "three-stdlib": "^2.36.1",
     "tsx": "^4.23.12",
     "zod": "^4.4.3"

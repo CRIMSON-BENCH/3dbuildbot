@@ -50,7 +50,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <link rel="preconnect" href="https://api.stripe.com" />
         <link rel="preconnect" href="https://js.stripe.com" />
         <link rel="preconnect" href="https://va.vercel-scripts.com" />
-        <link rel="dns-prefetch" href="https://generativelanguage.googleapis.com" />
+        <link rel="dns-prefetch" href="https://api.anthropic.com" />
         <link rel="dns-prefetch" href="https://api.resend.com" />
         <link rel="alternate" type="application/rss+xml" title="3DBuildBot Blog" href="/blog/rss.xml" />
         <link rel="alternate" type="application/rss+xml" title="3DBuildBot Guides" href="/guides/rss.xml" />
@@ -78,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </ClerkProvider>
     );
   }
-  // Clerk not configured yet — render without provider. Legacy /login + /signup
-  // remain functional via the existing bcrypt/JWT flow.
+  // Clerk not configured yet (e.g. a local build without keys) — render without the provider
+  // so pages still compile. Auth is Clerk-only; /login + /signup forward to the Clerk pages.
   return <Shell>{children}</Shell>;
 }

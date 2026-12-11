@@ -2,11 +2,11 @@
 import { NextResponse } from "next/server";
 import { checkIpRate, checkDailyBudget, ipFromRequest } from "./rate-limit";
 
-type Category = "gemini-cheap" | "gemini-vision" | "compute" | "auth" | "spam";
+type Category = "ai-cheap" | "ai-vision" | "compute" | "auth" | "spam";
 
 const COST_ESTIMATE_CENTS: Record<Category, number> = {
-  "gemini-cheap": 1,      // ~$0.001 per Flash call
-  "gemini-vision": 20,    // ~$0.20 per Pro Vision call
+  "ai-cheap": 1,          // ~$0.001 per cheap/standard Claude call (coarse anon-abuse estimate)
+  "ai-vision": 20,        // ~$0.20 per Opus vision call
   "compute": 0,           // no external cost
   "auth": 0,              // no external cost, throttled for security + AI-quota indirect protection
   "spam": 0,              // no external cost, throttled for site hygiene

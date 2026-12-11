@@ -268,7 +268,7 @@ export function QuoteWidget() {
               {result?.dfm && result.quote?.compatible && (
                 <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
                   <div className="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
-                    <span>DFM ANALYSIS {result.dfm.usingMock ? "· mock (add GEMINI_API_KEY for live)" : "· Gemini 2.5"}</span>
+                    <span>DFM ANALYSIS {result.dfm.usingMock ? "· free preview (sign in + add tokens for live)" : "· Claude"}</span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 mb-2">{result.dfm.summary}</p>
                   <ul className="space-y-1">

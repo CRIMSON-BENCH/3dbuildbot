@@ -82,7 +82,7 @@ export function MaterialWizard() {
         <div className="space-y-4 animate-fade-in">
           <div className="rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50/60 dark:bg-brand-950/20 p-5">
             <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300 mb-2">
-              Gemini rationale {rec.usingMock ? "· (mock — add GEMINI_API_KEY for live)" : "· Gemini 2.5"}
+              AI rationale {rec.usingMock ? "· free preview (sign in + add tokens for live)" : "· Claude"}
             </div>
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{rec.rationale}</p>
           </div>

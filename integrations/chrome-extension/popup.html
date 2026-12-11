@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { width: 320px; font: 13px/1.4 -apple-system, system-ui, sans-serif; margin: 0; padding: 14px; color: #0f172a; }
+      h1 { font-size: 15px; margin: 0 0 10px; }
+      label { display: block; font-weight: 600; margin: 10px 0 4px; }
+      input, textarea, button { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+      button { background: #2563eb; color: #fff; border: 0; font-weight: 600; margin-top: 10px; cursor: pointer; }
+      button:disabled { opacity: .6; }
+      pre { background: #f1f5f9; padding: 8px; border-radius: 8px; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+      a { color: #2563eb; }
+    </style>
+  </head>
+  <body>
+    <h1>3DBuildBot</h1>
+    <label for="key">API key</label>
+    <input id="key" type="password" placeholder="Bearer API key" />
+    <label for="prompt">Describe a part</label>
+    <textarea id="prompt" rows="3" placeholder="A wall bracket with two M4 holes"></textarea>
+    <button id="go">Generate 3D model</button>
+    <pre id="out" hidden></pre>
+    <p style="margin-top:10px;color:#64748b">Create a key in your <a href="https://www.3dbuildbot.com/dashboard/api-keys" target="_blank">dashboard</a>.</p>
+    <script src="popup.js"></script>
+  </body>
+</html>

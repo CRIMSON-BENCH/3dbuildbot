@@ -1,34 +1,29 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { db } from "@/lib/db";
-import { signup, login, getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 
-const schema = z.object({ name: z.string().min(1).optional(), password: z.string().min(8).optional() });
-
-export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
+// Clerk-only: the invitee must be signed in (Clerk) with the invited email, then we add
+// them to the team. There is no password branch — accounts are created via Clerk sign-up.
+export async function POST(_req: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
     const { token } = await params;
     const inv = await db.invites.findByToken(token);
-    if (!inv || inv.acceptedAt || inv.expiresAt < Date.now()) return NextResponse.json({ ok: false, error: "invalid_or_expired" }, { status: 400 });
-    const body = schema.parse(await req.json().catch(() => ({})));
+    if (!inv || inv.acceptedAt || inv.expiresAt < Date.now()) {
+      return NextResponse.json({ ok: false, error: "invalid_or_expired" }, { status: 400 });
+    }
 
-    // If already signed in with a matching email, add to team
-    let user = await getCurrentUser();
+    const user = await getCurrentUser();
     if (!user) {
-      if (!body.name || !body.password) return NextResponse.json({ ok: false, error: "need_name_and_password" }, { status: 400 });
-      const existing = await db.users.findByEmail(inv.email);
-      if (existing) {
-        user = await login(inv.email, body.password);
-      } else {
-        const s = await signup({ email: inv.email, password: body.password, name: body.name });
-        user = s.user;
-      }
+      return NextResponse.json(
+        { ok: false, error: "sign_in_required", signInUrl: `/sign-in?redirect_url=${encodeURIComponent(`/invite/${token}`)}` },
+        { status: 401 },
+      );
     }
     if (user.email.toLowerCase() !== inv.email.toLowerCase()) {
       return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 400 });
     }
 
-    // Move user to invited team + set role
+    // Move user to the invited team + set role.
     await db.users.update(user.id, { teamId: inv.teamId, role: inv.role });
     const team = await db.teams.findById(inv.teamId);
     if (team && !team.memberIds.includes(user.id)) {

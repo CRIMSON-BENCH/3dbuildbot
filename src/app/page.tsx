@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Container, Section, FeatureCard, StatCard, Badge } from "@/components/Card";
 import { QuoteWidget } from "@/components/QuoteWidget";
+import { HeroVideo } from "@/components/HeroVideo";
 import { JsonLd, orgLd, websiteLd } from "@/components/JsonLd";
 import { PROCESSES } from "@/data/processes";
 import { MATERIALS } from "@/data/materials";
@@ -83,6 +84,17 @@ export default function Home() {
             <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-500 font-mono"><span className="text-slate-900 dark:text-slate-100 font-semibold">&lt;4hr</span> DFM turnaround</div>
             <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-500 font-mono"><span className="text-slate-900 dark:text-slate-100 font-semibold">0%</span> post-quote rebids</div>
           </div>
+        </Container>
+      </Section>
+
+      {/* Demo reel */}
+      <Section className="py-8">
+        <Container>
+          <div className="max-w-2xl mb-6">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">See it in action</h2>
+            <p className="mt-2 text-slate-600 dark:text-slate-400">From a dropped CAD file to a locked-price, US-made part — the whole flow in under a minute.</p>
+          </div>
+          <HeroVideo />
         </Container>
       </Section>
 
