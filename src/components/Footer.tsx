@@ -38,6 +38,7 @@ export function Footer() {
         <div>
           <div className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Resources</div>
           <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+            <li><Link href="/store" className="hover:text-brand-600 dark:hover:text-brand-400">Design store</Link></li>
             <li><Link href="/guides" className="hover:text-brand-600 dark:hover:text-brand-400">DFM Guides</Link></li>
             <li><Link href="/materials" className="hover:text-brand-600 dark:hover:text-brand-400">Materials</Link></li>
             <li><Link href="/tools/tolerance-calculator" className="hover:text-brand-600 dark:hover:text-brand-400">Tolerance calculator</Link></li>

@@ -1,0 +1,86 @@
+"use client";
+// Buy / download panel for a catalog product. Fetches the current user's entitlement from
+// /api/store/[slug]/access, then shows either a license picker + Buy, or a gated Download that
+// resolves to a short-lived signed URL.
+import { useEffect, useState } from "react";
+
+interface License { id: string; name: string; priceUsdCents: number; terms: string }
+interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[] }
+
+export function StoreBuyPanel({ slug }: { slug: string }) {
+  const [access, setAccess] = useState<Access | null>(null);
+  const [licenseId, setLicenseId] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch(`/api/store/${slug}/access`)
+      .then((r) => r.json())
+      .then((d: Access) => { if (d.ok) { setAccess(d); setLicenseId(d.licenses[0]?.id ?? ""); } })
+      .catch(() => setErr("Could not load pricing."));
+  }, [slug]);
+
+  async function buy() {
+    setBusy(true); setErr(null);
+    try {
+      const r = await fetch(`/api/store/${slug}/checkout`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license: licenseId }),
+      });
+      if (r.status === 401) { window.location.href = `/sign-in?redirect_url=${encodeURIComponent(`/store/${slug}`)}`; return; }
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "Checkout failed");
+      window.location.href = d.url;
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function download() {
+    setBusy(true); setErr(null);
+    try {
+      const r = await fetch(`/api/store/${slug}/download`, { method: "POST" });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "Download failed");
+      window.location.href = d.url;
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  const shell = "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm";
+  if (!access) return <div className={shell}><div className="h-28 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" /></div>;
+
+  const lic = access.licenses.find((l) => l.id === licenseId) ?? access.licenses[0];
+  const primary = "w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-semibold py-3";
+
+  if (access.entitled) {
+    return (
+      <div className={shell}>
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-3">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" /> You own this
+        </div>
+        <button onClick={download} disabled={busy} className={primary}>{busy ? "Preparing…" : "Download files"}</button>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Secure link, valid for 5 minutes.</p>
+        {err && <div className="mt-3 text-xs text-red-600 dark:text-red-400">{err}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={shell}>
+      <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">${(lic.priceUsdCents / 100).toFixed(2)}</div>
+      <div className="mt-3 space-y-2">
+        {access.licenses.map((l) => (
+          <label key={l.id} className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${licenseId === l.id ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/20" : "border-slate-200 dark:border-slate-700"}`}>
+            <input type="radio" name="license" value={l.id} checked={licenseId === l.id} onChange={() => setLicenseId(l.id)} className="mt-0.5" />
+            <span>
+              <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{l.name} — ${(l.priceUsdCents / 100).toFixed(2)}</span>
+              <span className="block text-xs text-slate-500 dark:text-slate-400">{l.terms}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <button onClick={buy} disabled={busy} className={`mt-4 ${primary}`}>
+        {busy ? "…" : access.signedIn ? "Buy & download" : "Sign in to buy"}
+      </button>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Instant digital download. Files are served over a secure, expiring link after purchase.</p>
+      {err && <div className="mt-3 text-xs text-red-600 dark:text-red-400">{err}</div>}
+    </div>
+  );
+}
