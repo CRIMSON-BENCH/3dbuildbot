@@ -1,0 +1,56 @@
+// Buy a catalog product. Signed-in users only. Creates a Stripe one-off Checkout session with the
+// §3.4 product metadata; the webhook grants the entitlement on completion. Free licenses and the
+// no-keys demo path grant immediately so the gated-download flow is demonstrable end to end.
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
+import { getCatalogProduct, catalogProductId, licenseById, defaultLicense, APP_ID, CATALOG } from "@/lib/catalog";
+import { createCheckoutSession } from "@/lib/stripe";
+import { grantEntitlement } from "@/lib/entitlements";
+import { productMetadata } from "@crimson-bench/core/stripe";
+
+const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://www.3dbuildbot.com";
+const schema = z.object({ license: z.string().optional() });
+
+export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = getCatalogProduct(slug);
+  if (!p) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
+
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ ok: false, error: "sign_in_required" }, { status: 401 });
+
+  const body = schema.parse(await req.json().catch(() => ({})));
+  const lic = (body.license && licenseById(p, body.license)) || defaultLicense(p);
+  const productId = catalogProductId(p);
+  const successUrl = `${BASE}/store/${slug}?purchased=1`;
+
+  // Free license — grant immediately, no checkout.
+  if (lic.priceUsdCents === 0) {
+    await grantEntitlement({ userId: user.id, teamId: user.teamId, productId, license: lic.id, via: "free-license" });
+    return NextResponse.json({ ok: true, url: successUrl, free: true });
+  }
+
+  const metadata = {
+    ...productMetadata({ appId: APP_ID, family: p.family, catalog: CATALOG, seoSlug: p.slug, license: lic.id }),
+    productId,
+    userId: user.id,
+    teamId: user.teamId,
+    license: lic.id,
+  };
+
+  const { url, demo } = await createCheckoutSession({
+    lines: [{ name: `${p.name} — ${lic.name}`, description: p.tagline, amountCents: lic.priceUsdCents, quantity: 1 }],
+    customerEmail: user.email,
+    metadata,
+    successUrl,
+    cancelUrl: `${BASE}/store/${slug}`,
+  });
+
+  // No Stripe keys yet — grant now so the end-to-end download gate is demonstrable.
+  if (demo) {
+    await grantEntitlement({ userId: user.id, teamId: user.teamId, productId, license: lic.id, via: "demo-checkout" });
+  }
+
+  return NextResponse.json({ ok: true, url, demo });
+}

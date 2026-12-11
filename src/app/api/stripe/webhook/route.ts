@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyWebhook } from "@/lib/stripe";
 import { db } from "@/lib/db";
+import { grantEntitlement } from "@/lib/entitlements";
 import { slant3d, slant3dFilamentFor, isSlant3dEligibleProcess } from "@/lib/fulfillment/slant3d";
 
 // Auto-dispatch a paid FDM order to Slant 3D if we have the file URL + address
@@ -103,6 +104,10 @@ export async function POST(req: Request) {
       await db.orders.appendTimeline(orderId, "paid", "Payment received", "stripe");
       if (quoteId) await db.quotes.update(quoteId, { status: "ordered" });
       await tryAutoDispatch(orderId);
+    }
+    // Digital store purchase (BUILD-SPEC §3.5) → grant the entitlement that gates downloads.
+    if (meta.productId && meta.userId && meta.teamId) {
+      await grantEntitlement({ userId: meta.userId, teamId: meta.teamId, productId: meta.productId, license: meta.license ?? "unknown", via: "stripe" });
     }
   }
   return NextResponse.json({ ok: true });
