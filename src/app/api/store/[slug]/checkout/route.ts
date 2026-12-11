@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCatalogProduct, catalogProductId, licenseById, defaultLicense, APP_ID, CATALOG } from "@/lib/catalog";
 import { createCheckoutSession } from "@/lib/stripe";
 import { grantEntitlement } from "@/lib/entitlements";
+import { getCreatorAccount, createMarketplaceCheckout } from "@/lib/connect";
 import { productMetadata } from "@crimson-bench/core/stripe";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://www.3dbuildbot.com";
@@ -38,6 +39,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     teamId: user.teamId,
     license: lic.id,
   };
+
+  // Creator-marketplace listing with an onboarded Connect account → split the payment to the creator
+  // (platform fee held back) via Stripe Connect.
+  if (p.creator) {
+    const creatorAccount = await getCreatorAccount(p.creator.teamId);
+    if (creatorAccount) {
+      const mk = await createMarketplaceCheckout({
+        amountCents: lic.priceUsdCents,
+        productName: `${p.name} — ${lic.name}`,
+        description: p.tagline,
+        customerEmail: user.email,
+        connectAccountId: creatorAccount,
+        metadata: { ...metadata, creator: p.creator.handle, creatorTeamId: p.creator.teamId },
+        successUrl,
+        cancelUrl: `${BASE}/store/${slug}`,
+      });
+      if (mk.demo) await grantEntitlement({ userId: user.id, teamId: user.teamId, productId, license: lic.id, via: "demo-marketplace" });
+      return NextResponse.json({ ok: true, url: mk.url, demo: mk.demo, creator: p.creator.handle });
+    }
+  }
 
   const { url, demo } = await createCheckoutSession({
     lines: [{ name: `${p.name} — ${lic.name}`, description: p.tagline, amountCents: lic.priceUsdCents, quantity: 1 }],

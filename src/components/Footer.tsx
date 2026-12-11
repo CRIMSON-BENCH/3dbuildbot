@@ -55,6 +55,7 @@ export function Footer() {
             <li><Link href="/pricing" className="hover:text-brand-600 dark:hover:text-brand-400">Pricing</Link></li>
             <li><Link href="/for-education" className="hover:text-brand-600 dark:hover:text-brand-400">For education</Link></li>
             <li><Link href="/for-shops" className="hover:text-brand-600 dark:hover:text-brand-400 font-medium text-brand-600 dark:text-brand-400">For job shops →</Link></li>
+            <li><Link href="/dashboard/creator" className="hover:text-brand-600 dark:hover:text-brand-400">Sell your designs</Link></li>
             <li><Link href="/careers" className="hover:text-brand-600 dark:hover:text-brand-400">Careers</Link></li>
             <li><Link href="/press" className="hover:text-brand-600 dark:hover:text-brand-400">Press</Link></li>
             <li><Link href="/faq" className="hover:text-brand-600 dark:hover:text-brand-400">FAQ</Link></li>

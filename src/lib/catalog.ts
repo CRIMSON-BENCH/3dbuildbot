@@ -31,6 +31,8 @@ export interface CatalogProduct {
   faq: { question: string; answer: string }[];
   related: string[];
   keywords: string;
+  /** Set when this is a creator-marketplace listing — payout goes to the creator via Stripe Connect. */
+  creator?: { teamId: string; handle: string };
 }
 
 export const APP_ID = process.env.NEXT_PUBLIC_APP_ID ?? "3db";
@@ -136,6 +138,27 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     related: ["cable-management-pro-pack", "vesa-mount-system"],
     keywords: "gridfinity workshop organizer bins tool holder stl kit",
   },
+  {
+    slug: "articulated-desk-lamp-arm",
+    name: "Articulated desk-lamp arm",
+    family: "design",
+    catalog: CATALOG,
+    tagline: "A spring-balanced, fully-printed articulating arm — holds position anywhere, no hardware but screws.",
+    whoFor: ["Makers upgrading a desk setup", "Anyone who wants a lamp/camera arm that just works", "Content creators mounting lights"],
+    whatsInside: ["Print-in-place joints + a rigid STL variant", "Clamp + grommet desk-mount bases", "A build guide with spring tensioning notes"],
+    outcomes: ["Holds position through its full range", "Prints without supports in PETG", "Mounts a lamp, webcam, or phone"],
+    licenses: [COMMERCIAL(1400), PERSONAL(500)],
+    model: { volumeCm3: 95, bboxMm: { x: 320, y: 60, z: 40 }, triangleCount: 42000 },
+    previewShape: "bracket",
+    blobKey: "designs/articulated-desk-lamp-arm/bundle.zip",
+    faq: [
+      { question: "Who made this?", answer: "A 3DBuildBot creator. Buying it (or printing it on demand) pays the creator a share via Stripe Connect." },
+      { question: "Can I print it on demand?", answer: "Yes — use “Print & ship” to have 3DBuildBot make it; the creator earns a royalty on every print." },
+    ],
+    related: ["vesa-mount-system", "workshop-organizer-system"],
+    keywords: "articulated arm desk lamp print in place creator stl",
+    creator: { teamId: "sample-creator", handle: "@benchmaker" },
+  },
 ];
 
 // ---- Supabase catalog source (the 520K items) ----
@@ -178,6 +201,7 @@ function rowToProduct(row: Row): CatalogProduct {
     faq: Array.isArray(row.faq) ? (row.faq as CatalogProduct["faq"]) : [],
     related: asArr(row.related),
     keywords: asStr(row.keywords),
+    creator: (row.creator as CatalogProduct["creator"]) ?? undefined,
   };
 }
 

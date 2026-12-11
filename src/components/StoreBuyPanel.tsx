@@ -12,6 +12,8 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
   const [licenseId, setLicenseId] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [printQuote, setPrintQuote] = useState<{ total: string; lead: string; creator: string | null } | null>(null);
 
   useEffect(() => {
     fetch(`/api/store/${slug}/access`)
@@ -31,6 +33,16 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
       if (!d.ok) throw new Error(d.error || "Checkout failed");
       window.location.href = d.url;
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function printIt() {
+    setPrinting(true); setErr(null); setPrintQuote(null);
+    try {
+      const r = await fetch(`/api/store/${slug}/print`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "Could not price a print.");
+      setPrintQuote({ total: `$${(d.total_cents / 100).toFixed(2)}`, lead: d.lead, creator: d.creator });
+    } catch (e) { setErr((e as Error).message); } finally { setPrinting(false); }
   }
 
   async function download() {
@@ -80,6 +92,19 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
         {busy ? "…" : access.signedIn ? "Buy & download" : "Sign in to buy"}
       </button>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Instant digital download. Files are served over a secure, expiring link after purchase.</p>
+
+      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Don&apos;t have a printer?</div>
+        <button onClick={printIt} disabled={printing} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium hover:border-brand-500 disabled:opacity-60">
+          {printing ? "Pricing print…" : "Print & ship it"}
+        </button>
+        {printQuote && (
+          <div className="mt-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">
+            <strong>{printQuote.total}</strong> printed in FDM/PLA, lead {printQuote.lead}. <a href="/quote" className="underline">Order →</a>
+            {printQuote.creator && <div className="text-xs mt-0.5">Supports the creator {printQuote.creator}.</div>}
+          </div>
+        )}
+      </div>
       {err && <div className="mt-3 text-xs text-red-600 dark:text-red-400">{err}</div>}
     </div>
   );
