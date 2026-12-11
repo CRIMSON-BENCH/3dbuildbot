@@ -255,7 +255,7 @@ Under Project → Settings → Environment Variables, add:
 
 ```
 AUTH_SECRET             = <run: openssl rand -hex 32>
-GEMINI_API_KEY          = <from aistudio.google.com/apikey>
+ANTHROPIC_API_KEY       = <from console.anthropic.com → API keys>
 STRIPE_SECRET_KEY       = sk_test_... (or sk_live_...)
 STRIPE_PUBLISHABLE_KEY  = pk_test_...
 STRIPE_WEBHOOK_SECRET   = whsec_...

@@ -56,7 +56,7 @@ export default function ForPrototypersHub() {
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">The prototyper workflow — from napkin sketch to shipped part</h2>
           <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { n: "Mon", h: "Sketch your part in Fusion / Onshape", b: "Or reverse-engineer from photos with our Gemini Vision tool — no CAD required." },
+              { n: "Mon", h: "Sketch your part in Fusion / Onshape", b: "Or reverse-engineer from photos with our Claude vision tool — no CAD required." },
               { n: "Mon", h: "Drop STEP into the quote page", b: "Client-side analysis. Locked price in 4 seconds. Files never upload until you order." },
               { n: "Tue", h: "Hit Order + pay", b: "Stripe checkout. Same-day production start. Text notifications on ship." },
               { n: "Thu", h: "Part arrives", b: "Test it. It doesn't work. Fix the CAD. Requote in 2 seconds. Rev B ships Monday." },
@@ -78,7 +78,7 @@ export default function ForPrototypersHub() {
             {[
               { h: "No sales calls", b: "Ever. Everything self-serve. No Calendly, no discovery call, no 'let me connect you with a rep.'" },
               { h: "Real geometry parsing", b: "Drop your actual STEP file. Our client-side WASM parses it and gives you a locked price. Not a range, not an estimate — a real quote." },
-              { h: "AI DFM before you order", b: "Gemini flags thin walls, escape holes, tool-access issues before you cut metal. Junior-engineer safety net." },
+              { h: "AI DFM before you order", b: "Claude flags thin walls, escape holes, tool-access issues before you cut metal. Junior-engineer safety net." },
               { h: "5 processes in one PO", b: "Prototype in FDM Monday. Order the machined production version Wednesday. Same login, same cart." },
               { h: "Twenty real materials", b: "PLA to titanium. Real datasheet values on every page. No 'nylon-like' marketing fluff." },
               { h: "Rev fast, rev cheap", b: "Volume discounts start at 5 units. Free re-quote on any CAD change. Price lock 30 days." },

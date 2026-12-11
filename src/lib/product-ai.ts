@@ -1,5 +1,5 @@
 // Product AI for 3DBuildBot — Claude, tiered + wallet-metered (BUILD-SPEC §1/§3.3).
-// Replaces the old Gemini client. Real calls go through @crimson-bench/core/ai.meteredGenerate
+// Replaces the old Claude client. Real calls go through @crimson-bench/core/ai.meteredGenerate
 // (see src/lib/ai.ts). The deterministic functions below are the FREE PREVIEW tier — pure,
 // no network, no spend — returned to anonymous users or before the wallet/key is live.
 

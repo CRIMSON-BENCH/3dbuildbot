@@ -91,7 +91,7 @@ FEATURES
 • Locked-price guarantee for 30 days — no post-quote rebids
 • 20 engineering-grade materials in stock — PLA, ABS, PC, PA-CF, PA11, PA12, TPU, clear resin, high-temp resin, aluminum 6061/7075, stainless 303/316L, titanium Ti-6Al-4V, brass, copper, PEEK, Delrin, Inconel 718
 • Five production lines: FDM (2–4 days), SLS (3–5 days), SLA (2–4 days), MJF (3–5 days), 5-axis CNC (5–7 days)
-• AI-powered DFM analysis on every quote (Google Gemini)
+• AI-powered DFM analysis on every quote (Claude)
 • Full compliance packet on every shipment: Certificate of Conformance, AS9102 Forms 1/2/3, CMM inspection, SPC report, material certificate, traceability QR
 • ITAR-registered US supply chain — segregated production cell for defense-flagged projects with US-persons operator verification
 • Team workspaces with roles, approval workflows, cost centers, audit log

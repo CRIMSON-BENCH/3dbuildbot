@@ -57,7 +57,7 @@ _Last updated: 2026-08-16_
 - **Certs:** ISO 9001, ISO 13485, AS9100D, ITAR. **No CMMC, no IATF** — locked out of highest-tier DoD contracts and Tier-1 auto.
 - **DFM guide library** = strongest single SEO asset in the industry (Design Cube, per-process Design Essentials PDFs). This is the single hardest thing to copy.
 - **Weak flanks:** Prices trending +11% (Q4'24 analyst). API story trails Xometry badly. Dual-brand Protolabs/Hubs/Protolabs Network dilutes SEO authority.
-- **How to hurt them:** publish comparable DFM library faster (Gemini-authored + engineer-edited), locked-price guarantees, CMMC positioning.
+- **How to hurt them:** publish comparable DFM library faster (Claude-authored + engineer-edited), locked-price guarantees, CMMC positioning.
 
 ### 3. Fictiv
 
@@ -109,7 +109,7 @@ _Last updated: 2026-08-16_
 - BASF-owned since 2019; premium priced due to "brand tax."
 - **"3D Learning Hub"** = massive editorial SEO play, one of the largest in the industry.
 - No CNC. European ops.
-- **How to hurt them:** clone the Learning Hub model faster with Gemini + engineer review; own 5-axis CNC + 3DP under one PO.
+- **How to hurt them:** clone the Learning Hub model faster with Claude + engineer review; own 5-axis CNC + 3DP under one PO.
 
 ---
 
@@ -134,7 +134,7 @@ _Last updated: 2026-08-16_
 | `ITAR 3d printing service` | GoEngineer, Stratasys Direct, Sigmatechnik, A3D | Highest-value undefended term. Small SERP, huge deal size. |
 | `AS9100 3d printing` | Protolabs aerospace, Stratasys Direct, listicles | Aging pages, fresh entry can rank. |
 | `[material] tolerances` / `[process] tolerances` | Formlabs blog, Rapiddirect, KAD — all educational | Interactive tolerance calculator = lead magnet + SERP win. |
-| `reverse engineer 3d part` / `part from photo` | Essentially open — emerging intent | Gemini vision feature owns entirely new category. |
+| `reverse engineer 3d part` / `part from photo` | Essentially open — emerging intent | Claude vision feature owns entirely new category. |
 | `SLS PA11 service` / `Inconel 3d printing` / `Ti 6Al-4V CNC` | Mid-tier specialists (PCBWay, LAVA3D, Additive Plus) | Winnable with strong material-landing pages. |
 | `medical 3d printing ISO 13485` | Narrow but high-intent | Winnable with dedicated cert page. |
 | `[obsolete part] replacement 3d print` | Open | MRO intent, big AOV. |

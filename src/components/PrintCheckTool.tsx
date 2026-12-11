@@ -3,6 +3,7 @@
 // show go / repaired / no-go with the fixed, downloadable file.
 import { useState, useMemo } from "react";
 import { ThreeViewer } from "@/components/ThreeViewer";
+import { AiDisclaimer } from "@/components/AiDisclaimer";
 
 interface Printer { slug: string; name: string }
 interface Check {
@@ -142,6 +143,7 @@ export function PrintCheckTool({ printers, defaultPrinter }: { printers: Printer
             ) : (
               <div className="text-xs text-slate-500 dark:text-slate-400">No file released — the part failed validation for this printer. Try a different printer or adjust the request.</div>
             )}
+            <AiDisclaimer className="mt-3" />
           </div>
         )}
       </div>

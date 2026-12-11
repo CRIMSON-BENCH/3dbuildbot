@@ -1,4 +1,4 @@
-// Shared helper for public Gemini endpoints. One function per category, returns a Response if blocked.
+// Shared helper for public Claude endpoints. One function per category, returns a Response if blocked.
 import { NextResponse } from "next/server";
 import { checkIpRate, checkDailyBudget, ipFromRequest } from "./rate-limit";
 

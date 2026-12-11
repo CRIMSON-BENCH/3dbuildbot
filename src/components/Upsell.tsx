@@ -8,7 +8,7 @@ export function RelatedProducts({ context }: { context: { material?: string; pro
 
   if (context.material) {
     cards.push({ href: `/quote?material=${context.material}`, label: `Quote a part in ${context.material}`, sub: "Locked price in 4 seconds", tone: "brand" });
-    cards.push({ href: `/tools/material-wizard`, label: "Not sure? Try the material wizard", sub: "Gemini-ranked alternates" });
+    cards.push({ href: `/tools/material-wizard`, label: "Not sure? Try the material wizard", sub: "Claude-ranked alternates" });
   }
   if (context.process) {
     cards.push({ href: `/quote?process=${context.process}`, label: `Get a ${context.process.toUpperCase()} quote`, sub: "Instant CAD analysis" });

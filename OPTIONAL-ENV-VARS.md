@@ -125,7 +125,7 @@ Turn `/api/cad/translate` and `/api/onshape/oauth` from scaffolds into working e
 
 | ✅ Already added | Where you got it |
 |---|---|
-| ⚠️ `ANTHROPIC_API_KEY` — **NOT set yet; add before any live AI** | https://console.anthropic.com/ → API keys (replaces the removed `GEMINI_API_KEY`) |
+| ⚠️ `ANTHROPIC_API_KEY` — **NOT set yet; add before any live AI** | https://console.anthropic.com/ → API keys (the product-AI key) |
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe → Developers → API keys |
 | `STRIPE_WEBHOOK_SECRET` | Stripe → Webhooks → 3dbuildbot-production → Signing secret |

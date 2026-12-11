@@ -49,22 +49,22 @@ _Total: 20 routes. No dashboard, no API, no blog, no materials pages, no cert pa
 
 | # | Feature | Priority | Status | Effort | Model | Who has it |
 |---|---|---|---|---|---|---|
-| 2.1 | Auto DFM report per part (wall thickness, thin features, undercuts, orientation) | P0 | NEW | L | Gemini Pro + geometry libs | Xometry, Protolabs (both weak) |
-| 2.2 | Cost-driver heatmap on 3D viewer (this fillet = $12, tight tolerance = $34) | P0 | NEW | L | Gemini Pro | **Nobody** — wedge |
+| 2.1 | Auto DFM report per part (wall thickness, thin features, undercuts, orientation) | P0 | NEW | L | Claude + geometry libs | Xometry, Protolabs (both weak) |
+| 2.2 | Cost-driver heatmap on 3D viewer (this fillet = $12, tight tolerance = $34) | P0 | NEW | L | Claude | **Nobody** — wedge |
 | 2.3 | Tolerance-stack analysis (per-feature achievable tolerance by process) | P1 | NEW | M | Rules engine | Nobody structured |
 | 2.4 | Draft-angle & moldability check (if injection molding added) | P2 | NEW | M | Rules | Protolabs (best) |
 | 2.5 | Overhang / support-material estimator (FDM/SLA) | P1 | NEW | M | Rules | Some (weak) |
-| 2.6 | Material-selection wizard (8 Qs → ranked shortlist) | P1 | NEW | M | Gemini Pro | Nobody |
-| 2.7 | Design-for-cost redesign suggestions (3 alternates at lower price) | P1 | NEW | L | Gemini Pro + vision | Nobody |
-| 2.8 | CAD version-diff assistant (plain-English change list + re-quote delta) | P2 | NEW | M | Gemini Pro | Nobody |
-| 2.9 | Reverse-engineer from photo (4 photos + coin → dimensioned sketch → STEP) | P2 | NEW | XL | Gemini Vision Pro | Nobody — new category |
-| 2.10 | Auto-generate 2D GD&T drawing from STEP | P2 | NEW | L | Gemini Pro + CAD API | Nobody structured |
-| 2.11 | STEP → assembly BOM extraction with make-vs-buy suggestion | P2 | NEW | L | Gemini Pro | Nobody |
-| 2.12 | Thermal / structural FEA lite (Gemini-guided setup, real solver via 3rd-party API) | P2 | NEW | XL | Gemini Pro + SimScale/Onshape API | Nobody in this segment |
+| 2.6 | Material-selection wizard (8 Qs → ranked shortlist) | P1 | NEW | M | Claude | Nobody |
+| 2.7 | Design-for-cost redesign suggestions (3 alternates at lower price) | P1 | NEW | L | Claude + vision | Nobody |
+| 2.8 | CAD version-diff assistant (plain-English change list + re-quote delta) | P2 | NEW | M | Claude | Nobody |
+| 2.9 | Reverse-engineer from photo (4 photos + coin → dimensioned sketch → STEP) | P2 | NEW | XL | Claude vision | Nobody — new category |
+| 2.10 | Auto-generate 2D GD&T drawing from STEP | P2 | NEW | L | Claude + CAD API | Nobody structured |
+| 2.11 | STEP → assembly BOM extraction with make-vs-buy suggestion | P2 | NEW | L | Claude | Nobody |
+| 2.12 | Thermal / structural FEA lite (Claude-guided setup, real solver via 3rd-party API) | P2 | NEW | XL | Claude + SimScale/Onshape API | Nobody in this segment |
 | 2.13 | STL/STEP repair (mesh healing, gap closing) | P1 | NEW | M | Netfabb-style lib or 3rd-party | Xometry (silent) |
-| 2.14 | Public tolerance calculator (marketing tool, no login) | P1 | NEW | S | Rules + Gemini | Nobody |
-| 2.15 | Public cost estimator (dimensions only, no CAD) | P1 | NEW | S | Gemini Flash | Nobody |
-| 2.16 | AI-drafted plain-English part description for shop instructions | P2 | NEW | S | Gemini Flash | Nobody |
+| 2.14 | Public tolerance calculator (marketing tool, no login) | P1 | NEW | S | Rules + Claude | Nobody |
+| 2.15 | Public cost estimator (dimensions only, no CAD) | P1 | NEW | S | Claude | Nobody |
+| 2.16 | AI-drafted plain-English part description for shop instructions | P2 | NEW | S | Claude | Nobody |
 
 ---
 
@@ -289,6 +289,6 @@ _Total: 20 routes. No dashboard, no API, no blog, no materials pages, no cert pa
 1. Which existing Lovable pages do you want to LEAVE alone forever vs eventually port? (The 12 industry pages are actually pretty good; homepage + quote widget too.)
 2. Auth choice: Clerk (fastest, ~$25/mo at 1K MAU), NextAuth (free, more work), or Supabase Auth (free tier)?
 3. Database: Supabase (Postgres + auth + storage bundled) or Neon Postgres + separate services? Supabase is faster to ship.
-4. AI: Gemini as directed. Confirm you're OK with Gemini being called from Next.js API routes (server-side, key never exposed).
+4. AI: Claude as directed. Confirm you're OK with Claude being called from Next.js API routes (server-side, key never exposed).
 5. Payment: Stripe confirmed. OK to also enable Stripe Tax + ACH out of the gate?
 6. Should ITAR mode be built into v1, or deferred to a later phase? (It's the biggest wedge but also the most compliance overhead.)

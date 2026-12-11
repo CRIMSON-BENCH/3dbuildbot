@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { AiDisclaimer } from "./AiDisclaimer";
 
 interface Rec { slug: string; name: string; shortName: string; score: number; tensileMpa: number; elongationPct: number; glassTransC: number; densityGcc: number; costPerCm3: number; processes: string[]; itarEligible?: boolean; bioCompatible?: boolean; }
 
@@ -74,7 +75,7 @@ export function MaterialWizard() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bio} onChange={(e) => setBio(e.target.checked)} /> Biocompatible (medical, skin contact)</label>
         </div>
         <div className="sm:col-span-2">
-          <button disabled={busy} type="submit" className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Ranking materials with Gemini…" : "Get recommendation →"}</button>
+          <button disabled={busy} type="submit" className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Ranking materials with Claude…" : "Get recommendation →"}</button>
         </div>
       </form>
 
@@ -109,6 +110,7 @@ export function MaterialWizard() {
           <div className="text-xs text-slate-500 dark:text-slate-500">
             <Link href={`/quote?material=${rec.top3[0].slug}`} className="text-brand-600 dark:text-brand-400 underline">Quote a part in {rec.top3[0].name} →</Link>
           </div>
+          <AiDisclaimer className="mt-1" />
         </div>
       )}
     </div>
