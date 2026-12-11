@@ -36,6 +36,12 @@ export function ProductPage({ product, panel, related = [] }: { product: Catalog
           {/* Left: preview + long-form */}
           <div className="lg:col-span-3 space-y-8">
             <div>
+              {product.creator && (
+                <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-full px-2.5 py-1">
+                  <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.3 5.2 16.9l.9-5.4L2.2 7.7l5.4-.8z" /></svg>
+                  Creator design by {product.creator.handle}
+                </div>
+              )}
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{product.name}</h1>
               <p className="mt-2 text-lg text-slate-600 dark:text-slate-400">{product.tagline}</p>
             </div>
