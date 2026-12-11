@@ -12,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const t = await verifyDownloadToken(token);
   if (!t) return NextResponse.json({ ok: false, error: "link_expired" }, { status: 403 });
 
-  const p = getCatalogProduct(slug);
+  const p = await getCatalogProduct(slug);
   if (!p || catalogProductId(p) !== t.productId) {
     return NextResponse.json({ ok: false, error: "bad_token" }, { status: 400 });
   }

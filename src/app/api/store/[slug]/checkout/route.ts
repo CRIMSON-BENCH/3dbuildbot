@@ -14,7 +14,7 @@ const schema = z.object({ license: z.string().optional() });
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getCatalogProduct(slug);
+  const p = await getCatalogProduct(slug);
   if (!p) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
   const user = await getCurrentUser();
