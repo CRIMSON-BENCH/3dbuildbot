@@ -30,6 +30,9 @@ const config: CapacitorConfig = {
     limitsNavigationsToAppBoundDomains: false,
     scheme: "3DBuildBot",
   },
+  android: {
+    backgroundColor: "#020617", // slate-950, matches the iOS target + dark hero
+  },
 };
 
 export default config;
