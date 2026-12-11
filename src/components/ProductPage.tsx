@@ -7,9 +7,9 @@ import { Container, Section } from "@/components/Card";
 import { PartViewer } from "@/components/PartViewer";
 import { productLd, faqLd, breadcrumbLd, jsonLdString } from "@crimson-bench/core/seo";
 import type { CatalogProduct } from "@/lib/catalog";
-import { defaultLicense, getCatalogProduct } from "@/lib/catalog";
+import { defaultLicense } from "@/lib/catalog";
 
-export function ProductPage({ product, panel }: { product: CatalogProduct; panel: ReactNode }) {
+export function ProductPage({ product, panel, related = [] }: { product: CatalogProduct; panel: ReactNode; related?: CatalogProduct[] }) {
   const price = (defaultLicense(product).priceUsdCents / 100).toFixed(2);
   const url = `https://www.3dbuildbot.com/store/${product.slug}`;
   const ld = [
@@ -20,8 +20,6 @@ export function ProductPage({ product, panel }: { product: CatalogProduct; panel
       { name: product.name, url },
     ]),
   ];
-  const related = product.related.map(getCatalogProduct).filter(Boolean) as CatalogProduct[];
-
   return (
     <Section>
       <Container className="max-w-6xl">

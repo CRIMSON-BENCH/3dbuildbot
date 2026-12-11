@@ -138,8 +138,78 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
   },
 ];
 
-export function getCatalogProduct(slug: string): CatalogProduct | undefined {
+// ---- Supabase catalog source (the 520K items) ----
+// The seam: getCatalogProduct/listCatalogProducts read from Supabase over its PostgREST REST API
+// (plain fetch — no SDK dependency) when configured, else fall back to the sample set so dev/build
+// and the reference pages always work. Set these env vars to activate the live catalog:
+//   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY),
+//   SUPABASE_CATALOG_TABLE (default "catalog_products").
+// Expected columns (snake_case; arrays/objects as jsonb): slug, name, family, catalog, tagline,
+//   who_for[], whats_inside[], outcomes[], licenses(jsonb), model(jsonb), preview_shape, blob_key,
+//   faq(jsonb), related[], keywords. Column mapping lives in rowToProduct() below — adjust it to the
+//   real table if names differ.
+const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SB_TABLE = process.env.SUPABASE_CATALOG_TABLE || "catalog_products";
+const SB_ENABLED = !!(SB_URL && SB_KEY);
+
+function getSampleProduct(slug: string): CatalogProduct | undefined {
   return CATALOG_PRODUCTS.find((p) => p.slug === slug);
+}
+
+type Row = Record<string, unknown>;
+const asStr = (v: unknown, d = ""): string => (typeof v === "string" ? v : d);
+const asArr = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+
+function rowToProduct(row: Row): CatalogProduct {
+  return {
+    slug: asStr(row.slug),
+    name: asStr(row.name),
+    family: asStr(row.family, "design"),
+    catalog: asStr(row.catalog, CATALOG),
+    tagline: asStr(row.tagline),
+    whoFor: asArr(row.who_for),
+    whatsInside: asArr(row.whats_inside),
+    outcomes: asArr(row.outcomes),
+    licenses: Array.isArray(row.licenses) && row.licenses.length ? (row.licenses as ProductLicense[]) : [COMMERCIAL(2900), PERSONAL(900)],
+    model: (row.model as CatalogProduct["model"]) ?? undefined,
+    previewShape: (row.preview_shape as CatalogProduct["previewShape"]) ?? "bracket",
+    blobKey: asStr(row.blob_key),
+    faq: Array.isArray(row.faq) ? (row.faq as CatalogProduct["faq"]) : [],
+    related: asArr(row.related),
+    keywords: asStr(row.keywords),
+  };
+}
+
+async function sbFetch(query: string): Promise<Row[] | null> {
+  if (!SB_ENABLED) return null;
+  try {
+    const res = await fetch(`${SB_URL!.replace(/\/$/, "")}/rest/v1/${SB_TABLE}?${query}`, {
+      headers: { apikey: SB_KEY!, authorization: `Bearer ${SB_KEY!}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Row[];
+    return Array.isArray(rows) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One product by slug — from Supabase when configured, else the sample set. */
+export async function getCatalogProduct(slug: string): Promise<CatalogProduct | undefined> {
+  const rows = await sbFetch(`slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`);
+  if (rows && rows.length) return rowToProduct(rows[0]);
+  return getSampleProduct(slug);
+}
+
+/** A page of products for the store index — from Supabase when configured, else the sample set. */
+export async function listCatalogProducts(opts: { limit?: number; offset?: number } = {}): Promise<CatalogProduct[]> {
+  const limit = opts.limit ?? 48;
+  const offset = opts.offset ?? 0;
+  const rows = await sbFetch(`select=*&order=name.asc&limit=${limit}&offset=${offset}`);
+  if (rows && rows.length) return rows.map(rowToProduct);
+  return CATALOG_PRODUCTS.slice(offset, offset + limit);
 }
 
 export function defaultLicense(p: CatalogProduct): ProductLicense {

@@ -6,7 +6,7 @@ import { hasEntitlement } from "@/lib/entitlements";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getCatalogProduct(slug);
+  const p = await getCatalogProduct(slug);
   if (!p) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   const user = await getCurrentUser();
   const entitled = user ? await hasEntitlement(user.teamId, catalogProductId(p)) : false;

@@ -7,7 +7,7 @@ import { hasEntitlement, signDownloadToken, DOWNLOAD_TTL_SECONDS } from "@/lib/e
 
 export async function POST(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getCatalogProduct(slug);
+  const p = await getCatalogProduct(slug);
   if (!p) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
   const user = await getCurrentUser();

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Section } from "@/components/Card";
-import { CATALOG_PRODUCTS } from "@/lib/catalog";
+import { listCatalogProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Design store — print-ready, commercially-licensed packs",
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.3dbuildbot.com/store" },
 };
 
-export default function StoreIndex() {
+export default async function StoreIndex() {
+  const products = await listCatalogProducts({ limit: 48 });
   return (
     <Section>
       <Container className="max-w-6xl">
@@ -22,7 +23,7 @@ export default function StoreIndex() {
           </p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CATALOG_PRODUCTS.map((p) => {
+          {products.map((p) => {
             const from = Math.min(...p.licenses.map((l) => l.priceUsdCents)) / 100;
             return (
               <Link key={p.slug} href={`/store/${p.slug}`} className="rounded-xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition-colors">
