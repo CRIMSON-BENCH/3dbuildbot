@@ -3,6 +3,7 @@
 // with metadata, a download, and an instant-quote CTA that reuses the quote engine.
 import { useState, useMemo } from "react";
 import { ThreeViewer } from "@/components/ThreeViewer";
+import { ModelExportButtons } from "@/components/ModelExportButtons";
 
 interface Metadata { bboxMm: { x: number; y: number; z: number }; volumeCm3: number; triangleCount: number }
 interface GenResult { name: string; notes: string; metadata: Metadata; stlBase64: string; preview: boolean; tokensCharged?: number }
@@ -172,6 +173,10 @@ export function TextTo3DTool() {
                 <strong>{quote.total}</strong> in FDM / PLA, qty 1 · lead {quote.lead}. <a href="/quote" className="underline">Customize & order →</a>
               </div>
             )}
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">AR &amp; formats</div>
+              <ModelExportButtons file={file} baseName={slug(result.name)} />
+            </div>
           </div>
         )}
       </div>

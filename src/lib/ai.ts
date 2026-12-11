@@ -27,7 +27,7 @@ import {
   WalletError,
   getWallet,
 } from "@crimson-bench/core/wallet";
-import { getAuthedUserId } from "@crimson-bench/core/auth";
+import { getAuthedUserId as clerkGetAuthedUserId } from "@crimson-bench/core/auth";
 
 export { MODELS, isClaudeConfigured, AiNotConfiguredError, InsufficientTokensError };
 export type { ModelTier, ChatMessage };
@@ -142,5 +142,14 @@ export function tokensUpsellResponse(e: NeedTokensError): NextResponse {
   );
 }
 
-/** Resolve the current Clerk user id (or null) — re-exported for routes that gate on auth. */
-export { getAuthedUserId };
+/**
+ * The current Clerk user id, or null. Returns null (never throws) when Clerk isn't configured or
+ * its middleware didn't run, so anonymous / free-preview paths keep working before keys are set.
+ */
+export async function getAuthedUserId(): Promise<string | null> {
+  try {
+    return await clerkGetAuthedUserId();
+  } catch {
+    return null;
+  }
+}

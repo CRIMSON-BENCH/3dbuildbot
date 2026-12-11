@@ -37,13 +37,19 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
       container.appendChild(renderer.domElement);
 
       // Lights
-      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.5));
       const dl = new THREE.DirectionalLight(0xffffff, 1.2);
       dl.position.set(50, 80, 30);
       dl.castShadow = true;
+      dl.shadow.mapSize.set(1024, 1024);
       scene.add(dl);
       scene.add(new THREE.DirectionalLight(0x60a5fa, 0.35));
 
@@ -133,7 +139,7 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
   }, [file, fallbackShape, color, height]);
 
   return (
-    <div ref={containerRef} style={{ height }} className="relative w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950">
+    <div ref={containerRef} role="img" aria-label="Interactive 3D model preview — drag to orbit" style={{ height }} className="relative w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950">
       <div className="absolute top-3 left-3 text-[10px] font-mono text-slate-500 dark:text-slate-500 uppercase tracking-widest pointer-events-none">Live 3D · drag to orbit</div>
       <div className="absolute top-3 right-3 text-[10px] font-mono text-slate-500 dark:text-slate-500 pointer-events-none">three.js · WebGL</div>
     </div>
