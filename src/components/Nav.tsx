@@ -41,6 +41,7 @@ const nav = {
     { label: "Standard parts library", href: "/parts", desc: "Free CAD for fasteners, bearings, motors + custom quotes" },
     { label: "Design store", href: "/store", desc: "Commercial-licensed print-ready design packs" },
     { label: "Sell your designs", href: "/dashboard/creator", desc: "Creator marketplace — earn on sales + prints" },
+    { label: "AI listing drafter", href: "/tools/listing-draft", desc: "Describe a design → a full store listing, ready to publish" },
     { label: "Blog", href: "/blog", desc: "Manufacturing + engineering insights" },
     { label: "Engineering puzzles", href: "/puzzles", desc: "50 DFM + physics challenges" },
     { label: "International shipping", href: "/international", desc: "500+ cities, 40 countries" },
