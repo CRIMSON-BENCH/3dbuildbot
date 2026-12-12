@@ -8,6 +8,7 @@ import { userId, teamId } from "@/lib/ids";
 import { LEGAL_VERSION } from "@crimson-bench/core/legal";
 import { recordLegalConsent } from "@/lib/legal-consent-store";
 import { sendWelcome } from "@/lib/email";
+import { trackEvent } from "@/lib/analytics";
 
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
 
@@ -98,6 +99,7 @@ export async function POST(req: Request) {
     // Local audit log (per-app) + the canonical shared cross-app legal_consents table.
     await db.audit.log({ teamId: tId, actorId: uId, action: "legal.consent", entity: "user", entityId: uId, detail: `version=${LEGAL_VERSION} source=clerk.user.created appId=${process.env.NEXT_PUBLIC_APP_ID ?? "3db"}` });
     await recordLegalConsent({ userId: uId, version: LEGAL_VERSION, kind: "signup" });
+    await trackEvent("signup", { source: "clerk" }); // funnel: signup
     // First-signup welcome (service mail; never blocks the webhook).
     try {
       await sendWelcome({

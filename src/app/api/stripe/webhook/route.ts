@@ -5,6 +5,7 @@ import { grantEntitlement } from "@/lib/entitlements";
 import { slant3d, slant3dFilamentFor, isSlant3dEligibleProcess } from "@/lib/fulfillment/slant3d";
 import { fulfillmentCadUrl } from "@/lib/cad-access";
 import { sendReceipt, sendWelcome, sendAssetReady, sendPaymentFailed } from "@/lib/email";
+import { trackEvent } from "@/lib/analytics";
 
 const SITE = "https://www.3dbuildbot.com";
 
@@ -117,6 +118,7 @@ export async function POST(req: Request) {
     const buyerName = details?.name || undefined;
     const currency = typeof obj.currency === "string" ? obj.currency : "usd";
     const totalStr = money(obj.amount_total, obj.currency);
+    const amountUsd = (typeof obj.amount_total === "number" ? obj.amount_total : 0) / 100;
 
     if (orderId) {
       const paid = typeof obj.amount_total === "number" ? obj.amount_total : 0;
@@ -125,6 +127,8 @@ export async function POST(req: Request) {
       await db.orders.appendTimeline(orderId, "paid", "Payment received", "stripe");
       if (quoteId) await db.quotes.update(quoteId, { status: "ordered" });
       await tryAutoDispatch(orderId);
+      await trackEvent("purchase", { kind: "order", amountUsd }); // funnel: paid
+
 
       // Transaction receipt for the manufacturing order (never blocks the 200).
       if (buyerEmail) {
@@ -147,6 +151,7 @@ export async function POST(req: Request) {
     // Digital store purchase (BUILD-SPEC §3.5) → grant the entitlement that gates downloads.
     if (meta.productId && meta.userId && meta.teamId) {
       await grantEntitlement({ userId: meta.userId, teamId: meta.teamId, productId: meta.productId, license: meta.license ?? "unknown", via: "stripe" });
+      await trackEvent("purchase", { kind: "store", amountUsd }); // funnel: paid
 
       // Purchase receipt + "your download is ready" (distinct idempotency keys so both send).
       if (buyerEmail) {
@@ -167,6 +172,11 @@ export async function POST(req: Request) {
           console.warn("[webhook:receipt:product]", err instanceof Error ? err.message : err);
         }
       }
+    }
+
+    // Funnel: a completed subscription checkout is a paid conversion.
+    if (obj.mode === "subscription" || meta.plan) {
+      await trackEvent("purchase", { kind: "subscription", amountUsd });
     }
 
     // New paid subscription → welcome. Fired on the subscription checkout session (it carries

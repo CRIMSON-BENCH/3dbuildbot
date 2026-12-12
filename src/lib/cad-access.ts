@@ -5,7 +5,8 @@
 // short-lived HMAC (jose HS256, same AUTH_SECRET as entitlements). Mirrors the store /file gate.
 import { SignJWT, jwtVerify } from "jose";
 
-const SECRET = new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret-please-set-AUTH_SECRET-in-env");
+import { authSecret } from "@/lib/auth-secret";
+
 // Fulfillment-grade TTL: the URL is minted at dispatch and fetched by the partner shortly after;
 // 24h leaves room for partner retries without being a durable public link.
 const CAD_TTL_SEC = 60 * 60 * 24;
@@ -17,12 +18,12 @@ export async function signCadToken(opts: { partId: string; teamId: string; ttlSe
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${opts.ttlSec ?? CAD_TTL_SEC}s`)
-    .sign(SECRET);
+    .sign(authSecret());
 }
 
 export async function verifyCadToken(token: string): Promise<CadToken | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, authSecret());
     return { partId: String(payload.partId), teamId: String(payload.teamId), exp: Number(payload.exp) };
   } catch {
     return null;

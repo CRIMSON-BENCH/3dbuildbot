@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import { db } from "./db";
 
-const SECRET = new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret-please-set-AUTH_SECRET-in-env");
+import { authSecret } from "@/lib/auth-secret";
+
 const COOKIE = "3dbb_partner";
 
 export async function getPartner() {
@@ -10,7 +11,7 @@ export async function getPartner() {
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, authSecret());
     const id = (payload as { sub?: string }).sub;
     if (!id) return null;
     return db.partners.findById(id);

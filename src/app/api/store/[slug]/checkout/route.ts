@@ -9,6 +9,7 @@ import { createCheckoutSession } from "@/lib/stripe";
 import { grantEntitlement } from "@/lib/entitlements";
 import { getCreatorAccount, createMarketplaceCheckout } from "@/lib/connect";
 import { productMetadata } from "@crimson-bench/core/stripe";
+import { trackEvent } from "@/lib/analytics";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://www.3dbuildbot.com";
 const schema = z.object({ license: z.string().optional() });
@@ -31,6 +32,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     await grantEntitlement({ userId: user.id, teamId: user.teamId, productId, license: lic.id, via: "free-license" });
     return NextResponse.json({ ok: true, url: successUrl, free: true });
   }
+
+  await trackEvent("checkout_started", { kind: "store", license: lic.id }); // funnel: checkout
 
   const metadata = {
     ...productMetadata({ appId: APP_ID, family: p.family, catalog: CATALOG, seoSlug: p.slug, license: lic.id }),

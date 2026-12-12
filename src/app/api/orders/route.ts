@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { orderId } from "@/lib/ids";
 import { createCheckoutSession } from "@/lib/stripe";
+import { trackEvent } from "@/lib/analytics";
 
 export async function GET() {
   try {
@@ -59,6 +60,8 @@ export async function POST(req: Request) {
       successUrl: `${origin}/order/${id}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${origin}/dashboard/quotes`,
     });
+
+    await trackEvent("checkout_started", { kind: "order" }); // funnel: checkout
 
     const order = await db.orders.create({
       id,
