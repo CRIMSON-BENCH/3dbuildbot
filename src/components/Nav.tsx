@@ -37,6 +37,7 @@ const nav = {
     { label: "Will it print? (AI)", href: "/tools/print-check", desc: "Print-Guaranteed: go/no-go for your printer" },
     { label: "Design Essentials PDFs", href: "/design-essentials", desc: "Free DFM guides per process" },
     { label: "Reverse-engineer from photo", href: "/tools/reverse-engineer", desc: "Claude vision AI" },
+    { label: "3D CAD inspector", href: "/tools/viewer", desc: "STEP render · measure · section · overhang overlay" },
     { label: "Physics & math solvers", href: "/tools/solvers", desc: "Beam · Reynolds · torque · thermal + 10 more" },
     { label: "Standard parts library", href: "/parts", desc: "Free CAD for fasteners, bearings, motors + custom quotes" },
     { label: "Design store", href: "/store", desc: "Commercial-licensed print-ready design packs" },
