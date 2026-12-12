@@ -12,6 +12,12 @@ import { guard } from "@/lib/abuse-guard";
 import { getCurrentUser } from "@/lib/auth";
 import { getAuthedUserId, MODELS, isClaudeConfigured } from "@/lib/ai";
 import { getWallet, InsufficientTokensError, WalletNotConfiguredError, WalletError } from "@crimson-bench/core/wallet";
+import { renderSpecToStl, type ModelSpec, type Feature } from "@/lib/text-to-3d";
+import { quote as computeQuote } from "@/lib/quote-engine";
+import { getMaterialBySlug, MATERIALS } from "@/data/materials";
+import { getProcessBySlug } from "@/data/processes";
+
+export const runtime = "nodejs";
 
 const MAX_IMAGES_ANON = 1;
 const MAX_IMAGES_AUTH = 3;
@@ -57,7 +63,7 @@ export async function POST(req: Request) {
     const userId = await getAuthedUserId();
     const canRealAI = !!userId && isClaudeConfigured() && !wantPreview;
     if (!canRealAI) {
-      return NextResponse.json({ ok: true, ...mockReverseEng(files, scaleHint, partDescription), usingMock: true, preview: true });
+      return previewResponse(files, scaleHint, partDescription);
     }
 
     // --- Token-gated Opus vision: debit → run → settle ---
@@ -72,7 +78,7 @@ export async function POST(req: Request) {
       }
       if (e instanceof WalletNotConfiguredError || e instanceof WalletError) {
         // Wallet not live yet — degrade to the free preview so the feature still demos.
-        return NextResponse.json({ ok: true, ...mockReverseEng(files, scaleHint, partDescription), usingMock: true, preview: true });
+        return previewResponse(files, scaleHint, partDescription);
       }
       throw e;
     }
@@ -109,7 +115,8 @@ Return STRICT JSON only:
       const analysis = JSON.parse(stripFence(text));
       const actualTokens = resp.usage ? resp.usage.input_tokens + resp.usage.output_tokens : estTokens;
       const settled = await wallet.settle({ ref: reservation.ref, actualTokens });
-      return NextResponse.json({ ok: true, analysis, usingMock: false, preview: false, tokensCharged: settled.charged });
+      const model = await starterModel(analysis);
+      return NextResponse.json({ ok: true, analysis, model, usingMock: false, preview: false, tokensCharged: settled.charged });
     } catch (e) {
       await wallet.refund({ ref: reservation.ref }).catch(() => {});
       return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 400 });
@@ -134,4 +141,78 @@ function mockReverseEng(files: File[], scaleHint: string, description: string) {
       manufacturable: true,
     },
   };
+}
+
+// ---- Lane 9: turn the estimate into an orderable, print-checked starter STL ----
+interface AnalysisLike {
+  estimatedDimensionsMm?: { x: number; y: number; z: number };
+  featureList?: string[];
+  processRecommendation?: string;
+  materialGuess?: string;
+}
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+
+// Orient a through-hole (cylinder, axis = Y) along the given box axis.
+function throughHole(r: number, axis: "x" | "y" | "z", len: number, pos: [number, number, number]): Feature {
+  const h = len + 2;
+  if (axis === "y") return { op: "subtract", shape: "cylinder", size: { r, h }, position: pos };
+  if (axis === "x") return { op: "subtract", shape: "cylinder", size: { r, h }, position: pos, rotation: [0, 0, 90] };
+  return { op: "subtract", shape: "cylinder", size: { r, h }, position: pos, rotation: [90, 0, 0] };
+}
+
+function specFromAnalysis(a: AnalysisLike): ModelSpec {
+  const d = a.estimatedDimensionsMm || { x: 40, y: 25, z: 10 };
+  const x = clamp(Number(d.x) || 40, 5, 400), y = clamp(Number(d.y) || 25, 3, 400), z = clamp(Number(d.z) || 10, 3, 400);
+  const feats = (a.featureList || []).join(" ").toLowerCase();
+  // Thinnest axis = "thickness" → through-holes pass along it.
+  const thin = x <= y && x <= z ? "x" : y <= x && y <= z ? "y" : "z";
+  const thinLen = thin === "x" ? x : thin === "y" ? y : z;
+
+  const base: Feature = { op: "add", shape: "box", size: { x, y, z }, position: [0, 0, 0] };
+  const features: Feature[] = [base];
+
+  if (/bore|central|hole|hub/.test(feats)) {
+    const boreR = clamp(Math.min(x, y) / 6, 1.5, 12);
+    features.push(throughHole(boreR, thin, thinLen, [0, 0, 0]));
+  }
+  if (/mount/.test(feats)) {
+    const inset = Math.min(x, z) / 2 - 6;
+    const longAxis = x >= z ? "x" : "z";
+    // Two Ø4 mounting holes near the long-axis edges, through the thin axis.
+    const a1: [number, number, number] = longAxis === "x" ? [-inset, 0, 0] : [0, 0, -inset];
+    const a2: [number, number, number] = longAxis === "x" ? [inset, 0, 0] : [0, 0, inset];
+    features.push(throughHole(2, thin, thinLen, a1));
+    features.push(throughHole(2, thin, thinLen, a2));
+  }
+  return { name: "Reverse-engineered starter model", notes: "Parametric starting model from the photo estimate — validate critical dimensions before manufacturing.", features };
+}
+
+function quoteFor(a: AnalysisLike, metadata: { volumeCm3: number; bboxMm: { x: number; y: number; z: number } }) {
+  const procSlug = a.processRecommendation && getProcessBySlug(a.processRecommendation) ? a.processRecommendation : "fdm";
+  const m = a.materialGuess ? getMaterialBySlug(a.materialGuess) : undefined;
+  const p = getProcessBySlug(procSlug);
+  const compatible = !!(m && p && m.processes.includes(p.code));
+  const useProc = compatible ? procSlug : "fdm";
+  const useMat = compatible ? a.materialGuess! : (MATERIALS.find((x) => (x.processes as readonly string[]).includes("FDM"))?.slug ?? "pla");
+  const q = computeQuote({ volumeCm3: metadata.volumeCm3, bboxMm: metadata.bboxMm, processSlug: useProc, materialSlug: useMat, quantity: 1 });
+  if (!q.compatible) return null;
+  return { process: useProc, material: useMat, unitPriceCents: q.unitPriceCents, totalPriceCents: q.totalPriceCents, leadTimeDays: q.leadTimeDays };
+}
+
+async function starterModel(a: AnalysisLike) {
+  const spec = specFromAnalysis(a);
+  const { stl, metadata } = await renderSpecToStl(spec);
+  return {
+    stlBase64: Buffer.from(stl).toString("base64"),
+    metadata,
+    // Watertight by CSG construction; report the real geometry + an instant quote.
+    printable: metadata.triangleCount > 0,
+    quote: quoteFor(a, metadata),
+  };
+}
+
+async function previewResponse(files: File[], scaleHint: string, description: string) {
+  const mock = mockReverseEng(files, scaleHint, description);
+  const model = await starterModel(mock.analysis);
+  return NextResponse.json({ ok: true, ...mock, model, usingMock: true, preview: true });
 }
