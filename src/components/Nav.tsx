@@ -34,6 +34,7 @@ const nav = {
     { label: "Cost Estimator", href: "/tools/cost-estimator", desc: "No login required" },
     { label: "Material Wizard (AI)", href: "/tools/material-wizard", desc: "Claude-ranked recommendations" },
     { label: "Text to 3D (AI)", href: "/tools/text-to-3d", desc: "Describe a part → printable STL" },
+    { label: "Remix a model (AI)", href: "/tools/remix", desc: "“Make it 15% bigger, add two M4 tabs” → new STL" },
     { label: "Will it print? (AI)", href: "/tools/print-check", desc: "Print-Guaranteed: go/no-go for your printer" },
     { label: "Deep DFM + auto-repair (AI)", href: "/tools/dfm", desc: "Upload a part → failing-face heatmap + repaired STL" },
     { label: "Vendor price compare", href: "/tools/vendor-compare", desc: "Instant multi-vendor arbitrage · US/ITAR-filtered" },
