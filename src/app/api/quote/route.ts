@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { quoteId } from "@/lib/ids";
 import { quote as computeQuote } from "@/lib/quote-engine";
 import { analyzeDfm } from "@/lib/product-ai";
+import { printSuccess } from "@/lib/print-success";
 import { guard } from "@/lib/abuse-guard";
 
 const schema = z.object({
@@ -99,7 +100,10 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ ok: true, quote: priced, dfm, saved });
+    const successScore = priced.compatible
+      ? printSuccess({ volumeCm3: body.volumeCm3, bboxMm: body.bboxMm, processSlug: body.processSlug, materialSlug: body.materialSlug, dfmIssues: dfm.issues })
+      : null;
+    return NextResponse.json({ ok: true, quote: priced, dfm, successScore, saved });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "quote_failed";
     return NextResponse.json({ ok: false, error: msg }, { status: 400 });
