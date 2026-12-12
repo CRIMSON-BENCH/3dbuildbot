@@ -19,7 +19,7 @@ import { caseStudies } from "@/data/case-studies";
 import { FAQ_TOPICS } from "@/data/faq-topics";
 import { PRINTABLES } from "@/data/printables";
 
-const STATIC_EXTRAS = ["/faq", "/status", "/careers", "/press", "/search", "/changelog", "/security"];
+const STATIC_EXTRAS = ["/faq", "/status", "/careers", "/press", "/search", "/changelog", "/security", "/print-guaranteed"];
 
 const BASE = "https://www.3dbuildbot.com";
 
