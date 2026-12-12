@@ -86,7 +86,7 @@ export function QuoteWidget() {
     try {
       const p = await parseCad(f);
       setParsed(p);
-      setParseNote(p.isReal ? `Parsed via ${p.parser.toUpperCase()} · ${p.triangleCount.toLocaleString()} tris · ${p.volumeCm3.toFixed(2)} cm³` : `Estimated (STEP WASM warming — refresh if needed)`);
+      setParseNote(p.isReal ? `Parsed via ${p.parser.toUpperCase()} · ${p.triangleCount.toLocaleString()} tris · ${p.volumeCm3.toFixed(2)} cm³` : `Can't measure ${(p.filename.split(".").pop() || "this file").toUpperCase()} in-browser — upload STEP, STL, OBJ or 3MF for an instant price.`);
       await runQuote(p, process, material, finish, expedite, qty);
     } finally {
       setBusy(false);
@@ -94,6 +94,13 @@ export function QuoteWidget() {
   }
 
   async function runQuote(p: ParsedCad, proc: string, mat: string, fin: string, exp: string, quantity: number) {
+    // No instant price for geometry we couldn't actually measure in-browser (native CAD, IGES, …).
+    if (!p.isReal) {
+      setResult(null);
+      setTierPrices({});
+      setBusy(false);
+      return;
+    }
     // Non-instant processes require a hand-quote — skip live pricing so users
     // don't see a number the auto-flow can't actually fulfill.
     if (!processes.find((x) => x.key === proc)?.instant) {
@@ -254,6 +261,12 @@ export function QuoteWidget() {
                   <div><div className="text-slate-500">Tris</div><div className="font-mono font-medium">{parsed.triangleCount.toLocaleString()}</div></div>
                 </div>
               </div>
+
+              {!parsed.isReal && (
+                <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
+                  We can't measure this file type in the browser, so there's no instant price. Upload a <strong>STEP, STL, OBJ or 3MF</strong> for an instant locked quote — or order and we'll measure your native CAD file and send a firm quote within one business day.
+                </div>
+              )}
 
               {busy && (
                 <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex items-center gap-3">
