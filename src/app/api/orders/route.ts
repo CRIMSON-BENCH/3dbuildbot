@@ -23,6 +23,7 @@ const schema = z.object({
     city: z.string(), state: z.string(), zip: z.string(), country: z.string(),
   }).optional(),
   itarFlagged: z.boolean().optional(),
+  dfmAck: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -32,6 +33,16 @@ export async function POST(req: Request) {
     const q = await db.quotes.findById(body.quoteId);
     if (!q || q.teamId !== u.teamId) return NextResponse.json({ ok: false, error: "quote_not_found" }, { status: 404 });
     if (q.status === "ordered") return NextResponse.json({ ok: false, error: "already_ordered" }, { status: 400 });
+
+    // Lane 5: gate checkout on the DFM verdict. If the quote surfaced actionable DFM issues
+    // (warnings or errors), require the customer to approve them before we take payment.
+    const dfmIssues = (q.dfmIssues ?? []).filter((i) => i.level === "warn" || i.level === "error");
+    if (dfmIssues.length > 0 && !body.dfmAck) {
+      return NextResponse.json(
+        { ok: false, error: "dfm_approval_required", dfm: { summary: q.dfmSummary ?? "", issues: dfmIssues } },
+        { status: 409 },
+      );
+    }
 
     const now = Date.now();
     const id = orderId();
@@ -65,6 +76,10 @@ export async function POST(req: Request) {
       createdAt: now,
       updatedAt: now,
     });
+
+    if (dfmIssues.length > 0) {
+      await db.orders.appendTimeline(id, "quoted", `Customer approved the DFM verdict — ${dfmIssues.length} issue${dfmIssues.length > 1 ? "s" : ""} acknowledged before payment`, "customer");
+    }
 
     // Demo mode: no real Stripe. Mark as paid and progress the order timeline.
     if (checkout.demo) {
