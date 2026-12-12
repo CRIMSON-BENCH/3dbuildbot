@@ -3,6 +3,7 @@ import { verifyWebhook } from "@/lib/stripe";
 import { db } from "@/lib/db";
 import { grantEntitlement } from "@/lib/entitlements";
 import { slant3d, slant3dFilamentFor, isSlant3dEligibleProcess } from "@/lib/fulfillment/slant3d";
+import { fulfillmentCadUrl } from "@/lib/cad-access";
 
 // Auto-dispatch a paid FDM order to Slant 3D if we have the file URL + address
 // + API key. Any missing piece → logs a timeline note asking for manual
@@ -57,7 +58,7 @@ async function tryAutoDispatch(orderId: string) {
     }
 
     const result = await slant3d.placeOrder({
-      fileUrl: part.fileUrl,
+      fileUrl: await fulfillmentCadUrl(part),
       filament,
       quantity: quote.quantity,
       address: {
