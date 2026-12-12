@@ -18,6 +18,9 @@ const RIDER_BODY = `3DBuildBot manufactures physical parts from designs and file
 
 export const LEGAL_PAGES: LegalPage[] = getLegalPages({
   appName: "3DBuildBot",
+  // Pull in the canonical shared 3db rider (Delaware master Terms framework + per-app rider),
+  // then append the app's detailed §6.2 operative rider below.
+  appId: "3db",
   company: "Crimson Bench, Inc.",
   domain: "3dbuildbot.com",
   contactEmail: "hello@3dbuildbot.com",

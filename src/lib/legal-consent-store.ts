@@ -19,12 +19,14 @@ export interface ConsentInsert {
   userId: string;
   /** Legal terms version accepted (LEGAL_VERSION from @crimson-bench/core/legal). */
   version: string;
-  /** What triggered the record. Defaults to "signup". */
-  kind?: "signup" | "first-signin";
+  /** What triggered the record. Defaults to "signup". "purchase" = a per-purchase clickwrap. */
+  kind?: "signup" | "first-signin" | "purchase";
   /** Override the app id (defaults to NEXT_PUBLIC_APP_ID, else "3db"). */
   appId?: string;
   ip?: string | null;
   userAgent?: string | null;
+  /** For purchase consent: the order / product reference the acknowledgement was tied to. */
+  ref?: string | null;
 }
 
 /** Persist one consent record to the shared cross-app table. No-ops (and logs) on any failure. */
@@ -46,6 +48,7 @@ export async function recordLegalConsent(input: ConsentInsert): Promise<boolean>
         kind: input.kind ?? "signup",
         ...(input.ip ? { ip: input.ip } : {}),
         ...(input.userAgent ? { user_agent: input.userAgent } : {}),
+        ...(input.ref ? { ref: input.ref } : {}),
       }),
     });
     if (!res.ok) {
