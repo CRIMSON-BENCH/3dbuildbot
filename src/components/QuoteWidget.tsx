@@ -8,26 +8,29 @@ import { MATERIALS } from "@/data/materials";
 import { UpsellNudges } from "./UpsellNudges";
 import { AiDisclaimer } from "./AiDisclaimer";
 
-// Processes flagged `instant: false` route to a hand-quote CTA instead of
-// live pricing — the partner-shop side for those isn't wired for automated
-// dispatch yet, so we don't over-promise.
+// All 5 processes quote instantly from the deterministic engine (quote-engine.ts
+// prices FDM/SLA/SLS/MJF/CNC with real per-process setup + machine-time + material).
+// Only a finish flagged `instant: false` — a genuinely non-automatable secondary op —
+// routes its SURCHARGE to a 1-business-day shop confirmation; the base price still
+// shows instantly. Every finish below is priced by the engine, so all are instant;
+// flip a finish's flag if ops decides it needs manual confirmation.
 const processes = [
-  { key: "fdm", name: "FDM", lead: "3–6 days", instant: true },
-  { key: "sla", name: "SLA", lead: "7–10 days", instant: false },
-  { key: "sls", name: "SLS", lead: "7–10 days", instant: false },
-  { key: "mjf", name: "MJF", lead: "7–10 days", instant: false },
-  { key: "cnc-machining", name: "5-Axis CNC", lead: "10–14 days", instant: false },
+  { key: "fdm", name: "FDM", lead: "3–6 days" },
+  { key: "sla", name: "SLA", lead: "7–10 days" },
+  { key: "sls", name: "SLS", lead: "7–10 days" },
+  { key: "mjf", name: "MJF", lead: "7–10 days" },
+  { key: "cnc-machining", name: "5-Axis CNC", lead: "10–14 days" },
 ];
 
 const finishes = [
-  { key: "standard", label: "Standard" },
-  { key: "bead-blast", label: "Bead blast" },
-  { key: "vapor-smooth", label: "Vapor smooth" },
-  { key: "anodize2", label: "Anodize II" },
-  { key: "anodize3", label: "Anodize III" },
-  { key: "powder-coat", label: "Powder coat" },
-  { key: "alodine", label: "Alodine" },
-  { key: "passivate", label: "Passivate" },
+  { key: "standard", label: "Standard", instant: true },
+  { key: "bead-blast", label: "Bead blast", instant: true },
+  { key: "vapor-smooth", label: "Vapor smooth", instant: true },
+  { key: "anodize2", label: "Anodize II", instant: true },
+  { key: "anodize3", label: "Anodize III", instant: true },
+  { key: "powder-coat", label: "Powder coat", instant: true },
+  { key: "alodine", label: "Alodine", instant: true },
+  { key: "passivate", label: "Passivate", instant: true },
 ];
 
 const expedites = [
@@ -44,6 +47,7 @@ interface QuoteResp {
   ok: boolean;
   quote: { unitPriceCents: number; totalPriceCents: number; leadTimeDays: string; costDrivers: { label: string; cents: number; pct: number }[]; volumeDiscountPct: number; compatible: boolean; reason?: string };
   dfm: { summary: string; issues: { level: string; text: string }[]; suggestedFinish?: string; usingMock: boolean; costOptimizations?: string[] };
+  successScore?: { score: number; band: string; factors: { label: string; delta: number }[] } | null;
   saved?: { id: string; partId?: string } | null;
 }
 
@@ -86,7 +90,7 @@ export function QuoteWidget() {
     try {
       const p = await parseCad(f);
       setParsed(p);
-      setParseNote(p.isReal ? `Parsed via ${p.parser.toUpperCase()} · ${p.triangleCount.toLocaleString()} tris · ${p.volumeCm3.toFixed(2)} cm³` : `Estimated (STEP WASM warming — refresh if needed)`);
+      setParseNote(p.isReal ? `Parsed via ${p.parser.toUpperCase()} · ${p.triangleCount.toLocaleString()} tris · ${p.volumeCm3.toFixed(2)} cm³` : `Can't measure ${(p.filename.split(".").pop() || "this file").toUpperCase()} in-browser — upload STEP, STL, OBJ or 3MF for an instant price.`);
       await runQuote(p, process, material, finish, expedite, qty);
     } finally {
       setBusy(false);
@@ -94,9 +98,9 @@ export function QuoteWidget() {
   }
 
   async function runQuote(p: ParsedCad, proc: string, mat: string, fin: string, exp: string, quantity: number) {
-    // Non-instant processes require a hand-quote — skip live pricing so users
-    // don't see a number the auto-flow can't actually fulfill.
-    if (!processes.find((x) => x.key === proc)?.instant) {
+    // Every process prices instantly from the deterministic engine (all 5 are instant).
+    // But never price geometry we couldn't actually measure in-browser (native CAD, IGES, …).
+    if (!p.isReal) {
       setResult(null);
       setTierPrices({});
       setBusy(false);
@@ -139,6 +143,7 @@ export function QuoteWidget() {
   }, [process, material, finish, expedite, qty]);
 
   const proc = processes.find((p) => p.key === process)!;
+  const selFinish = finishes.find((f) => f.key === finish);
 
   return (
     <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl shadow-brand-500/5">
@@ -188,16 +193,7 @@ export function QuoteWidget() {
                   <button key={p.key} onClick={() => setProcess(p.key)} className={`p-2 rounded-lg text-xs font-medium transition-colors ${process === p.key ? "bg-brand-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`}>{p.name}</button>
                 ))}
               </div>
-              <div className="mt-2 text-xs text-slate-500 dark:text-slate-500 font-mono">{proc.name}: {proc.lead}</div>
-              {!proc.instant && (
-                <div className="mt-3 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3">
-                  <div className="text-xs font-mono uppercase tracking-widest text-amber-700 dark:text-amber-300 mb-1">Hand-quoted</div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {proc.name} orders route to a partner shop and get a firm quote within 1 business day. Upload your CAD and we'll email you the price + lead time — no charge until you approve.
-                  </p>
-                  <Link href="/quote/custom" className="mt-2 inline-block text-xs font-medium text-amber-700 dark:text-amber-300 underline">Get a hand-quote →</Link>
-                </div>
-              )}
+              <div className="mt-2 text-xs text-slate-500 dark:text-slate-500 font-mono">{proc.name}: {proc.lead} · instant price</div>
             </div>
 
             <div>
@@ -211,8 +207,11 @@ export function QuoteWidget() {
               <div>
                 <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Step 4 — Finish</div>
                 <select value={finish} onChange={(e) => setFinish(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm">
-                  {finishes.map((f) => (<option key={f.key} value={f.key}>{f.label}</option>))}
+                  {finishes.map((f) => (<option key={f.key} value={f.key}>{f.label}{f.instant ? "" : " · confirmed on order"}</option>))}
                 </select>
+                {selFinish && !selFinish.instant && (
+                  <div className="mt-1 text-[10px] text-amber-700 dark:text-amber-300 font-mono leading-relaxed">Base price is instant; the {selFinish.label.toLowerCase()} surcharge is confirmed by the shop within 1 business day.</div>
+                )}
               </div>
               <div>
                 <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Step 5 — Speed</div>
@@ -255,6 +254,12 @@ export function QuoteWidget() {
                 </div>
               </div>
 
+              {!parsed.isReal && (
+                <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
+                  We can't measure this file type in the browser, so there's no instant price. Upload a <strong>STEP, STL, OBJ or 3MF</strong> for an instant locked quote — or order and we'll measure your native CAD file and send a firm quote within one business day.
+                </div>
+              )}
+
               {busy && (
                 <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex items-center gap-3">
                   <div className="w-4 h-4 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
@@ -291,6 +296,14 @@ export function QuoteWidget() {
                       <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300">Locked-price quote</div>
                       <div className="text-2xl font-semibold text-slate-900 dark:text-slate-100 tabular-nums">${(result.quote.totalPriceCents / 100).toFixed(2)}</div>
                       <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">${(result.quote.unitPriceCents / 100).toFixed(2)} × {qty} · ships in {result.quote.leadTimeDays}</div>
+                      {result.successScore && (
+                        <div
+                          className={`mt-1 inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-full ${result.successScore.band === "high" ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300" : result.successScore.band === "medium" ? "bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300" : "bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300"}`}
+                          title={result.successScore.factors.map((f) => `${f.label} (${f.delta > 0 ? "+" : ""}${f.delta})`).join(" · ") || "No risk factors found"}
+                        >
+                          ✓ {result.successScore.score}% print-success
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       {result?.saved?.id && (
@@ -340,7 +353,7 @@ export function QuoteWidget() {
 
           {!parsed && (
             <div className="mt-4 text-xs text-slate-500 dark:text-slate-500 font-mono leading-relaxed">
-              → Upload a CAD file to see live DFM analysis, cost-driver breakdown, and locked-price quote.<br />→ STL, OBJ, STEP all parsed in-browser. Nothing uploads until you order.
+              → Upload a CAD file to see live DFM analysis, cost-driver breakdown, and a locked-price quote on all 5 processes.<br />→ STL, OBJ, STEP all parsed in-browser. Nothing uploads until you order.
             </div>
           )}
         </div>

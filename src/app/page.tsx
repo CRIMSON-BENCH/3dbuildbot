@@ -108,8 +108,8 @@ export default function Home() {
             <StatCard value="US" label="Domestic supplier network" />
             <StatCard value="20+" label="Materials on offer" />
             <StatCard value="5 processes" label="FDM · SLA · SLS · MJF · CNC" />
-            <StatCard value="99.98%" label="Platform uptime" />
-            <StatCard value="New" label="Just launched" />
+            <StatCard value="30-day" label="Price lock on every quote" />
+            <StatCard value="Free" label="DFM + cost breakdown, no login" />
           </div>
         </Container>
       </Section>

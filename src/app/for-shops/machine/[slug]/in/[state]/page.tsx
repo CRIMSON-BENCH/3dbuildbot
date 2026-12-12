@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!machine || !stateData) return { title: "Machine × Location" };
   const displayName = `${machine.brand} ${machine.model}`;
   return {
+    robots: { index: false, follow: true },
     title: `${displayName} Shop Owners in ${stateData.name} — Join 3DBuildBot`,
     description: `Do you own a ${displayName} in ${stateData.name}? Join the 3DBuildBot partner network. Fill your capacity, keep 70%+ of order value, no upfront cost.`,
   };

@@ -4,7 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { quoteId } from "@/lib/ids";
 import { quote as computeQuote } from "@/lib/quote-engine";
+import { processQueueDepths, capacityFromQueue, applyCapacity } from "@/lib/capacity";
 import { analyzeDfm } from "@/lib/product-ai";
+import { printSuccess } from "@/lib/print-success";
 import { guard } from "@/lib/abuse-guard";
 
 const schema = z.object({
@@ -40,6 +42,9 @@ export async function POST(req: Request) {
       if (paidCount >= 3) loyaltyDiscountPct = Math.min(15, 5 + (paidCount - 3) * 2);
     }
     const priced = computeQuote({ ...body, loyaltyDiscountPct });
+    // Capacity-aware: dynamic lead time + transparent surge/economy pricing from the live queue.
+    const cap = capacityFromQueue((await processQueueDepths())[body.processSlug] ?? 0);
+    const adjusted = priced.compatible ? { ...priced, ...applyCapacity(priced, cap, body.quantity) } : priced;
     // Instant-quote DFM stays a free deterministic preview (no tokens) — the richer Claude
     // DFM is the token-gated upgrade at POST /api/dfm.
     const dfm = await analyzeDfm({ ...body, name: body.partName ?? "Untitled part" }, { preview: true });
@@ -84,22 +89,25 @@ export async function POST(req: Request) {
           finish: body.finish,
           expedite: body.expedite,
           quantity: body.quantity,
-          unitPriceCents: priced.unitPriceCents,
-          totalPriceCents: priced.totalPriceCents,
+          unitPriceCents: adjusted.unitPriceCents,
+          totalPriceCents: adjusted.totalPriceCents,
           currency: "USD",
-          leadTimeDays: priced.leadTimeDays,
+          leadTimeDays: adjusted.leadTimeDays,
           expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
           status: "pending",
           createdAt: Date.now(),
           dfmSummary: dfm.summary,
           dfmIssues: dfm.issues,
-          costDrivers: priced.costDrivers,
+          costDrivers: adjusted.costDrivers,
         });
         await db.audit.log({ teamId: u.teamId, actorId: u.id, action: "quote.create", entity: "quote", entityId: saved.id });
       }
     }
 
-    return NextResponse.json({ ok: true, quote: priced, dfm, saved });
+    const successScore = priced.compatible
+      ? printSuccess({ volumeCm3: body.volumeCm3, bboxMm: body.bboxMm, processSlug: body.processSlug, materialSlug: body.materialSlug, dfmIssues: dfm.issues })
+      : null;
+    return NextResponse.json({ ok: true, quote: adjusted, capacity: cap, dfm, successScore, saved });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "quote_failed";
     return NextResponse.json({ ok: false, error: msg }, { status: 400 });

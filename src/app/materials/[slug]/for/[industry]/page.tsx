@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ind = INDUSTRIES.find((i) => i.slug === industry);
   if (!m || !ind) return { title: "Material" };
   return {
+    robots: { index: false, follow: true },
     title: `${m.name} for ${ind.name} — Spec, Cost, Applications`,
     description: `${m.name} in ${ind.name.toLowerCase()} manufacturing: mechanical properties, common part types, cost per cm³, machining time, certifications, sourcing.`,
   };
