@@ -1,8 +1,8 @@
 "use client";
-// Trustpilot review widget — renders a mini review widget when
-// NEXT_PUBLIC_TRUSTPILOT_BUSINESS_ID env var is set. Falls back to a
-// "Reviews coming soon" placeholder otherwise. Script self-loads from
-// Trustpilot's CDN.
+// Trustpilot review widget — renders the live review widget when
+// NEXT_PUBLIC_TRUSTPILOT_BUSINESS_ID is set, and otherwise links to the
+// Trustpilot profile so visitors can read and leave reviews. Script
+// self-loads from Trustpilot's CDN.
 
 import { useEffect, useState } from "react";
 
@@ -35,9 +35,18 @@ export function TrustpilotWidget({ template = "mini" }: { template?: "mini" | "c
 
   if (!businessId) {
     return (
-      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-sm text-slate-500">
-        Trustpilot reviews will appear here once <code className="font-mono text-xs">NEXT_PUBLIC_TRUSTPILOT_BUSINESS_ID</code> is set.
-      </div>
+      <a
+        href="https://www.trustpilot.com/review/3dbuildbot.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-brand-500 transition-colors"
+      >
+        <div>
+          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">Verified reviews on Trustpilot</div>
+          <div className="mt-0.5 text-xs text-slate-500">Read what engineers say — and leave your own after your order ships.</div>
+        </div>
+        <span className="text-brand-600 dark:text-brand-400 text-sm font-medium whitespace-nowrap">Open Trustpilot →</span>
+      </a>
     );
   }
 

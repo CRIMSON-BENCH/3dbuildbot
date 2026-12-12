@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { PRINTABLES, getPrintableBySlug } from "@/data/printables";
 import { Container, Section, Badge } from "@/components/Card";
 import { InlineQuoteCta, DisclaimerFooter } from "@/components/Upsell";
+import { StlEarlyAccessForm } from "@/components/StlEarlyAccessForm";
 
 export function generateStaticParams() {
   return PRINTABLES.map((p) => ({ slug: p.slug }));
@@ -66,7 +67,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 ↓ Download STL
               </a>
             ) : (
-              <div className="mt-4 text-xs text-slate-500">STL download coming soon — <Link href="/contact?topic=stl-request" className="text-brand-600 hover:underline">request early access</Link>.</div>
+              <StlEarlyAccessForm slug={p.slug} name={p.name} />
             )}
           </div>
 
