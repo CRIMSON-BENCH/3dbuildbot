@@ -6,7 +6,7 @@
 // Auth: CRON_TOKEN header (Vercel Cron auto-injects it).
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { sendAbandonedQuoteDrip } from "@/lib/email";
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -44,19 +44,14 @@ export async function GET(req: Request) {
       const code = `BACK${q.id.slice(-4).toUpperCase()}`;
       const dollars = (q.totalPriceCents / 100).toFixed(2);
       const link = `https://www.3dbuildbot.com/dashboard/quotes?code=${code}`;
-      const html = `
-        <div style="font-family: -apple-system, system-ui, sans-serif; max-width: 560px;">
-          <h2>Your quote is still waiting.</h2>
-          <p>Hi ${u.name || ""},</p>
-          <p>You got a $${dollars} quote at 3DBuildBot but didn't check out. If it's still on your list, here's <strong>10% off</strong> to nudge it forward:</p>
-          <p style="background:#f0f9ff;border:1px solid #bae6fd;padding:12px 16px;border-radius:8px;font-family:monospace;font-size:16px;text-align:center;">
-            <strong>${code}</strong> — valid 7 days
-          </p>
-          <p><a href="${link}" style="background:#3b82f6;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;">Complete your order →</a></p>
-          <p style="color:#64748b;font-size:12px;">Reply to this email if you have questions — a real engineer answers.</p>
-        </div>
-      `;
-      const res = await sendEmail({ to: u.email, subject: "Your 3DBuildBot quote — 10% off if you order this week", html });
+      const res = await sendAbandonedQuoteDrip({
+        to: u.email,
+        name: u.name || undefined,
+        itemName: `${q.process.toUpperCase()} quote ${q.id.slice(-6).toUpperCase()}`,
+        price: `$${dollars}`,
+        resumeUrl: link,
+        incentive: `Use code ${code} for 10% off — valid 7 days`,
+      });
       if (res.ok) sent++;
       // Note: no promo persistence here — the code is decorative unless
       // /api/quote is later extended to honor it.

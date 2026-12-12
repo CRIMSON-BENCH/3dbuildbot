@@ -6,6 +6,7 @@ import { Webhook } from "svix";
 import { db, type User } from "@/lib/db";
 import { userId, teamId } from "@/lib/ids";
 import { LEGAL_VERSION } from "@crimson-bench/core/legal";
+import { sendWelcome } from "@/lib/email";
 
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
 
@@ -94,6 +95,19 @@ export async function POST(req: Request) {
     await db.audit.log({ teamId: tId, actorId: uId, action: "user.created.clerk", entity: "user", entityId: uId, detail: `clerk_id=${clerkUser.id}` });
     // Versioned, timestamped legal-consent record at signup (BUILD-SPEC §3.6 — the key protection).
     await db.audit.log({ teamId: tId, actorId: uId, action: "legal.consent", entity: "user", entityId: uId, detail: `version=${LEGAL_VERSION} source=clerk.user.created appId=${process.env.NEXT_PUBLIC_APP_ID ?? "3db"}` });
+    // First-signup welcome (service mail; never blocks the webhook).
+    try {
+      await sendWelcome({
+        to: newUser.email,
+        name: displayName,
+        firstActionLabel: "Get your first instant quote",
+        firstActionUrl: "https://www.3dbuildbot.com/quote",
+        dashboardUrl: "https://www.3dbuildbot.com/dashboard",
+        idempotencyKey: `welcome:${clerkUser.id}`,
+      });
+    } catch (e) {
+      console.warn("[clerk:welcome]", e instanceof Error ? e.message : e);
+    }
     return NextResponse.json({ ok: true, action: "created" });
   }
 

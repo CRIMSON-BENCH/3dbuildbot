@@ -1,89 +1,193 @@
-// Resend email wrapper with local-logging fallback.
-const KEY = process.env.RESEND_API_KEY;
+// 3DBuildBot transactional + lifecycle email.
+//
+// All mail ships through the shared @crimson-bench/core/email engine: one portfolio Resend
+// key, the From/reply-to resolved per app from env (3DBuildBot <no-reply@crimsonbench.com>
+// today, flips to its own domain the moment that domain is verified — no code change), and
+// the operative legal footer baked into APP_BRANDS["3db"] so every templated send carries it
+// automatically. Raw-HTML sends get the same footer appended here.
+//
+// This module keeps 3DBuildBot's existing call-site API (sendEmail, addToNewsletter,
+// isEmailConfigured) so the raw notification routes did not have to change, and adds typed
+// helpers that render cb-core's catalog templates for the lifecycle send-sites (receipts,
+// welcome, asset-ready, payment-failed, abandoned-quote drip).
+import {
+  sendEmail as coreSendEmail,
+  sendTransactional,
+  sendLifecycle,
+  subscribeContact,
+  getSender,
+  isEmailConfigured as coreIsEmailConfigured,
+  type EmailSendResult,
+  type ReceiptLineItem,
+} from "@crimson-bench/core/email";
 
-// Optional Resend audience for newsletter forwarding.
-// Set RESEND_NEWSLETTER_AUDIENCE_ID + RESEND_API_KEY to enable.
-export async function addToNewsletter(email: string): Promise<{ ok: boolean; error?: string; simulated?: boolean }> {
-  const audienceId = process.env.RESEND_NEWSLETTER_AUDIENCE_ID;
-  if (!KEY || !audienceId) {
-    console.log("[newsletter:simulated]", email);
-    return { ok: true, simulated: true };
-  }
-  try {
-    const res = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
-      body: JSON.stringify({ email, unsubscribed: false }),
-    });
-    if (!res.ok) return { ok: false, error: `resend_${res.status}` };
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
-  }
+const APP_ID = process.env.NEXT_PUBLIC_APP_ID ?? "3db";
+
+/** Resolved 3DBuildBot sender (shared Resend key, per-app From + reply-to from env). */
+function sender() {
+  return getSender(APP_ID);
 }
 
-export async function sendEmail(input: { to: string; subject: string; html: string; from?: string }): Promise<{ ok: boolean; id?: string; simulated?: boolean }> {
-  if (!KEY) {
-    console.log("[email:simulated]", { to: input.to, subject: input.subject });
-    return { ok: true, simulated: true };
-  }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
-      body: JSON.stringify({
-        from: input.from || "3DBuildBot <hello@3dbuildbot.com>",
-        to: [input.to],
-        subject: input.subject,
-        html: input.html,
-      }),
-    });
-    const data = await res.json();
-    return { ok: res.ok, id: data.id };
-  } catch (e) {
-    console.warn("[email:error]", (e as Error).message);
-    return { ok: false };
-  }
+/** The operative legal footer line (templated sends include it automatically). */
+export const legalDisclaimer = () => sender().disclaimer;
+
+/** True when the single portfolio Resend key is configured. */
+export const isEmailConfigured = () => coreIsEmailConfigured();
+
+function withLegalFooter(html: string): string {
+  if (html.includes("data-cb-legal")) return html;
+  const footer = `<p data-cb-legal="1" style="font-size:11px;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px">${sender().disclaimer}</p>`;
+  return html + footer;
 }
 
-const disclaimer = `<p style="font-size:11px;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px">3DBuildBot Industries. This email was sent because you have an active account or quote. Reply to unsubscribe or manage preferences at https://www.3dbuildbot.com/dashboard/settings.</p>`;
+// --- Backward-compatible transport ------------------------------------------------
+// Existing raw-HTML notification routes (contact, waitlist, stl-request, creator listing,
+// for-shops apply, weekly blog) keep calling sendEmail(); it now ships through the shared
+// engine with the 3db sender + reply-to and the legal footer appended.
+export async function sendEmail(input: {
+  to: string;
+  subject: string;
+  html: string;
+  from?: string;
+}): Promise<EmailSendResult> {
+  const s = sender();
+  return coreSendEmail({
+    to: input.to,
+    from: input.from || `${s.appName} <${s.fromAddress}>`,
+    replyTo: s.replyTo,
+    subject: input.subject,
+    html: withLegalFooter(input.html),
+  });
+}
 
-export const templates = {
-  abandonedQuote(name: string, quoteId: string, total: string) {
-    return {
-      subject: `Your locked-price quote ${quoteId} is still waiting`,
-      html: `<div style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#0f172a;max-width:520px;margin:auto;padding:24px">
-        <h2 style="margin:0 0 12px">Hi ${name},</h2>
-        <p>Your quote <strong>${quoteId}</strong> for <strong>${total}</strong> is locked-price for 30 days. Ready to place the order?</p>
-        <p><a href="https://www.3dbuildbot.com/dashboard/quotes" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block">Order now →</a></p>
-        <p style="color:#475569">Questions? Just reply — a manufacturing engineer will answer within 4 business hours.</p>
-        ${disclaimer}
-      </div>`,
-    };
-  },
-  orderShipped(name: string, orderId: string, tracking?: string) {
-    return {
-      subject: `Order ${orderId} shipped`,
-      html: `<div style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#0f172a;max-width:520px;margin:auto;padding:24px">
-        <h2>Your order shipped</h2>
-        <p>Hi ${name}, order <strong>${orderId}</strong> is on its way.</p>
-        ${tracking ? `<p>Tracking: <strong>${tracking}</strong></p>` : ""}
-        <p><a href="https://www.3dbuildbot.com/dashboard/orders/${orderId}" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block">Track order →</a></p>
-        ${disclaimer}
-      </div>`,
-    };
-  },
-  referralEarned(name: string, credit: string) {
-    return {
-      subject: `You earned ${credit} in credit`,
-      html: `<div style="font:14px/1.5 -apple-system,Segoe UI,sans-serif;color:#0f172a;max-width:520px;margin:auto;padding:24px">
-        <h2>Nice work, ${name}</h2>
-        <p>A referral of yours placed their first order. You've earned <strong>${credit}</strong> in credit, applied automatically to your next quote.</p>
-        <p><a href="https://www.3dbuildbot.com/dashboard/referrals" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block">See referral status →</a></p>
-        ${disclaimer}
-      </div>`,
-    };
-  },
-};
+/** Newsletter subscribe → the app's shared Resend Audience. No-op (simulated) when unconfigured. */
+export async function addToNewsletter(email: string): Promise<EmailSendResult> {
+  return subscribeContact(email, { appId: APP_ID });
+}
 
-export const isEmailConfigured = () => !!KEY;
+// --- Lifecycle helpers (cb-core catalog templates; legal footer is automatic) -------
+
+/** Order / purchase receipt (transactional). Pass the webhook event id as idempotencyKey. */
+export async function sendReceipt(opts: {
+  to: string;
+  name?: string;
+  orderId: string;
+  items: ReceiptLineItem[];
+  total: string;
+  currency?: string;
+  cardBrand?: string;
+  last4?: string;
+  invoiceUrl?: string;
+  idempotencyKey?: string;
+}): Promise<EmailSendResult> {
+  return sendTransactional({
+    to: opts.to,
+    appId: APP_ID,
+    template: "receipt",
+    idempotencyKey: opts.idempotencyKey,
+    data: {
+      name: opts.name,
+      orderId: opts.orderId,
+      items: opts.items,
+      total: opts.total,
+      currency: opts.currency,
+      cardBrand: opts.cardBrand,
+      last4: opts.last4,
+      invoiceUrl: opts.invoiceUrl,
+    },
+  });
+}
+
+/** Welcome email (transactional) — new account, or a newly started paid subscription. */
+export async function sendWelcome(opts: {
+  to: string;
+  name?: string;
+  firstActionLabel: string;
+  firstActionUrl: string;
+  dashboardUrl?: string;
+  idempotencyKey?: string;
+}): Promise<EmailSendResult> {
+  return sendTransactional({
+    to: opts.to,
+    appId: APP_ID,
+    template: "welcome",
+    idempotencyKey: opts.idempotencyKey,
+    data: {
+      name: opts.name,
+      firstActionLabel: opts.firstActionLabel,
+      firstActionUrl: opts.firstActionUrl,
+      dashboardUrl: opts.dashboardUrl,
+    },
+  });
+}
+
+/** "Your part / quote / download is ready" (transactional). */
+export async function sendAssetReady(opts: {
+  to: string;
+  name?: string;
+  artifactLabel: string;
+  resultUrl: string;
+  summary?: string;
+  idempotencyKey?: string;
+}): Promise<EmailSendResult> {
+  return sendTransactional({
+    to: opts.to,
+    appId: APP_ID,
+    template: "asset-ready",
+    idempotencyKey: opts.idempotencyKey,
+    data: {
+      name: opts.name,
+      artifactLabel: opts.artifactLabel,
+      resultUrl: opts.resultUrl,
+      summary: opts.summary,
+    },
+  });
+}
+
+/** Failed subscription / invoice payment (transactional). */
+export async function sendPaymentFailed(opts: {
+  to: string;
+  name?: string;
+  amount: string;
+  reason?: string;
+  updateUrl: string;
+  pauseDateLabel?: string;
+  idempotencyKey?: string;
+}): Promise<EmailSendResult> {
+  return sendTransactional({
+    to: opts.to,
+    appId: APP_ID,
+    template: "payment-failed",
+    idempotencyKey: opts.idempotencyKey,
+    data: {
+      name: opts.name,
+      amount: opts.amount,
+      reason: opts.reason,
+      updateUrl: opts.updateUrl,
+      pauseDateLabel: opts.pauseDateLabel,
+    },
+  });
+}
+
+/** Abandoned-quote nudge (marketing/lifecycle — one-click unsubscribe injected automatically). */
+export async function sendAbandonedQuoteDrip(opts: {
+  to: string;
+  name?: string;
+  itemName: string;
+  price: string;
+  resumeUrl: string;
+  incentive?: string;
+}): Promise<EmailSendResult> {
+  return sendLifecycle({
+    to: opts.to,
+    appId: APP_ID,
+    template: "abandoned-checkout",
+    data: {
+      name: opts.name,
+      itemName: opts.itemName,
+      price: opts.price,
+      resumeUrl: opts.resumeUrl,
+      incentive: opts.incentive,
+    },
+  });
+}
