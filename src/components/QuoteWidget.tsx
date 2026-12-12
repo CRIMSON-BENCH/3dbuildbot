@@ -8,26 +8,29 @@ import { MATERIALS } from "@/data/materials";
 import { UpsellNudges } from "./UpsellNudges";
 import { AiDisclaimer } from "./AiDisclaimer";
 
-// Processes flagged `instant: false` route to a hand-quote CTA instead of
-// live pricing — the partner-shop side for those isn't wired for automated
-// dispatch yet, so we don't over-promise.
+// All 5 processes quote instantly from the deterministic engine (quote-engine.ts
+// prices FDM/SLA/SLS/MJF/CNC with real per-process setup + machine-time + material).
+// Only a finish flagged `instant: false` — a genuinely non-automatable secondary op —
+// routes its SURCHARGE to a 1-business-day shop confirmation; the base price still
+// shows instantly. Every finish below is priced by the engine, so all are instant;
+// flip a finish's flag if ops decides it needs manual confirmation.
 const processes = [
-  { key: "fdm", name: "FDM", lead: "3–6 days", instant: true },
-  { key: "sla", name: "SLA", lead: "7–10 days", instant: false },
-  { key: "sls", name: "SLS", lead: "7–10 days", instant: false },
-  { key: "mjf", name: "MJF", lead: "7–10 days", instant: false },
-  { key: "cnc-machining", name: "5-Axis CNC", lead: "10–14 days", instant: false },
+  { key: "fdm", name: "FDM", lead: "3–6 days" },
+  { key: "sla", name: "SLA", lead: "7–10 days" },
+  { key: "sls", name: "SLS", lead: "7–10 days" },
+  { key: "mjf", name: "MJF", lead: "7–10 days" },
+  { key: "cnc-machining", name: "5-Axis CNC", lead: "10–14 days" },
 ];
 
 const finishes = [
-  { key: "standard", label: "Standard" },
-  { key: "bead-blast", label: "Bead blast" },
-  { key: "vapor-smooth", label: "Vapor smooth" },
-  { key: "anodize2", label: "Anodize II" },
-  { key: "anodize3", label: "Anodize III" },
-  { key: "powder-coat", label: "Powder coat" },
-  { key: "alodine", label: "Alodine" },
-  { key: "passivate", label: "Passivate" },
+  { key: "standard", label: "Standard", instant: true },
+  { key: "bead-blast", label: "Bead blast", instant: true },
+  { key: "vapor-smooth", label: "Vapor smooth", instant: true },
+  { key: "anodize2", label: "Anodize II", instant: true },
+  { key: "anodize3", label: "Anodize III", instant: true },
+  { key: "powder-coat", label: "Powder coat", instant: true },
+  { key: "alodine", label: "Alodine", instant: true },
+  { key: "passivate", label: "Passivate", instant: true },
 ];
 
 const expedites = [
@@ -94,14 +97,7 @@ export function QuoteWidget() {
   }
 
   async function runQuote(p: ParsedCad, proc: string, mat: string, fin: string, exp: string, quantity: number) {
-    // Non-instant processes require a hand-quote — skip live pricing so users
-    // don't see a number the auto-flow can't actually fulfill.
-    if (!processes.find((x) => x.key === proc)?.instant) {
-      setResult(null);
-      setTierPrices({});
-      setBusy(false);
-      return;
-    }
+    // Every process prices instantly from the deterministic engine.
     setBusy(true);
     const body = { partName: p.filename, volumeCm3: p.volumeCm3, bboxMm: p.bboxMm, triangleCount: p.triangleCount, hash: p.hash, fileSize: p.fileSize, processSlug: proc, materialSlug: mat, finish: fin, expedite: exp };
     // Fetch all tiers in parallel; persist the main-quantity result.
@@ -139,6 +135,7 @@ export function QuoteWidget() {
   }, [process, material, finish, expedite, qty]);
 
   const proc = processes.find((p) => p.key === process)!;
+  const selFinish = finishes.find((f) => f.key === finish);
 
   return (
     <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl shadow-brand-500/5">
@@ -188,16 +185,7 @@ export function QuoteWidget() {
                   <button key={p.key} onClick={() => setProcess(p.key)} className={`p-2 rounded-lg text-xs font-medium transition-colors ${process === p.key ? "bg-brand-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"}`}>{p.name}</button>
                 ))}
               </div>
-              <div className="mt-2 text-xs text-slate-500 dark:text-slate-500 font-mono">{proc.name}: {proc.lead}</div>
-              {!proc.instant && (
-                <div className="mt-3 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3">
-                  <div className="text-xs font-mono uppercase tracking-widest text-amber-700 dark:text-amber-300 mb-1">Hand-quoted</div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {proc.name} orders route to a partner shop and get a firm quote within 1 business day. Upload your CAD and we'll email you the price + lead time — no charge until you approve.
-                  </p>
-                  <Link href="/quote/custom" className="mt-2 inline-block text-xs font-medium text-amber-700 dark:text-amber-300 underline">Get a hand-quote →</Link>
-                </div>
-              )}
+              <div className="mt-2 text-xs text-slate-500 dark:text-slate-500 font-mono">{proc.name}: {proc.lead} · instant price</div>
             </div>
 
             <div>
@@ -211,8 +199,11 @@ export function QuoteWidget() {
               <div>
                 <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Step 4 — Finish</div>
                 <select value={finish} onChange={(e) => setFinish(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm">
-                  {finishes.map((f) => (<option key={f.key} value={f.key}>{f.label}</option>))}
+                  {finishes.map((f) => (<option key={f.key} value={f.key}>{f.label}{f.instant ? "" : " · confirmed on order"}</option>))}
                 </select>
+                {selFinish && !selFinish.instant && (
+                  <div className="mt-1 text-[10px] text-amber-700 dark:text-amber-300 font-mono leading-relaxed">Base price is instant; the {selFinish.label.toLowerCase()} surcharge is confirmed by the shop within 1 business day.</div>
+                )}
               </div>
               <div>
                 <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Step 5 — Speed</div>
@@ -340,7 +331,7 @@ export function QuoteWidget() {
 
           {!parsed && (
             <div className="mt-4 text-xs text-slate-500 dark:text-slate-500 font-mono leading-relaxed">
-              → Upload a CAD file to see live DFM analysis, cost-driver breakdown, and locked-price quote.<br />→ STL, OBJ, STEP all parsed in-browser. Nothing uploads until you order.
+              → Upload a CAD file to see live DFM analysis, cost-driver breakdown, and a locked-price quote on all 5 processes.<br />→ STL, OBJ, STEP all parsed in-browser. Nothing uploads until you order.
             </div>
           )}
         </div>
