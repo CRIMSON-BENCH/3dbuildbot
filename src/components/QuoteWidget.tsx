@@ -47,6 +47,7 @@ interface QuoteResp {
   ok: boolean;
   quote: { unitPriceCents: number; totalPriceCents: number; leadTimeDays: string; costDrivers: { label: string; cents: number; pct: number }[]; volumeDiscountPct: number; compatible: boolean; reason?: string };
   dfm: { summary: string; issues: { level: string; text: string }[]; suggestedFinish?: string; usingMock: boolean; costOptimizations?: string[] };
+  successScore?: { score: number; band: string; factors: { label: string; delta: number }[] } | null;
   saved?: { id: string; partId?: string } | null;
 }
 
@@ -295,6 +296,14 @@ export function QuoteWidget() {
                       <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300">Locked-price quote</div>
                       <div className="text-2xl font-semibold text-slate-900 dark:text-slate-100 tabular-nums">${(result.quote.totalPriceCents / 100).toFixed(2)}</div>
                       <div className="text-xs text-slate-600 dark:text-slate-400 font-mono">${(result.quote.unitPriceCents / 100).toFixed(2)} × {qty} · ships in {result.quote.leadTimeDays}</div>
+                      {result.successScore && (
+                        <div
+                          className={`mt-1 inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded-full ${result.successScore.band === "high" ? "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300" : result.successScore.band === "medium" ? "bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300" : "bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-300"}`}
+                          title={result.successScore.factors.map((f) => `${f.label} (${f.delta > 0 ? "+" : ""}${f.delta})`).join(" · ") || "No risk factors found"}
+                        >
+                          ✓ {result.successScore.score}% print-success
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       {result?.saved?.id && (
