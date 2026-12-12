@@ -6,6 +6,7 @@ import { Webhook } from "svix";
 import { db, type User } from "@/lib/db";
 import { userId, teamId } from "@/lib/ids";
 import { LEGAL_VERSION } from "@crimson-bench/core/legal";
+import { recordLegalConsent } from "@/lib/legal-consent-store";
 
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
 
@@ -93,7 +94,9 @@ export async function POST(req: Request) {
     await db.users.create(newUser);
     await db.audit.log({ teamId: tId, actorId: uId, action: "user.created.clerk", entity: "user", entityId: uId, detail: `clerk_id=${clerkUser.id}` });
     // Versioned, timestamped legal-consent record at signup (BUILD-SPEC §3.6 — the key protection).
+    // Local audit log (per-app) + the canonical shared cross-app legal_consents table.
     await db.audit.log({ teamId: tId, actorId: uId, action: "legal.consent", entity: "user", entityId: uId, detail: `version=${LEGAL_VERSION} source=clerk.user.created appId=${process.env.NEXT_PUBLIC_APP_ID ?? "3db"}` });
+    await recordLegalConsent({ userId: uId, version: LEGAL_VERSION, kind: "signup" });
     return NextResponse.json({ ok: true, action: "created" });
   }
 
