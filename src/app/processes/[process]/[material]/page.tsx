@@ -66,15 +66,11 @@ export default async function ProcessMaterialPage({ params }: { params: Promise<
               </dl>
             </div>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-              <h2 className="text-sm font-semibold mb-3">Certifications on this combo</h2>
+              <h2 className="text-sm font-semibold mb-3">Material notes</h2>
               <div className="flex flex-wrap gap-2">
-                <Badge tone="brand">ISO 9001</Badge>
-                <Badge tone="amber">AS9100D-aligned</Badge>
-                {m.itarEligible && <Badge tone="red">ITAR</Badge>}
-                {m.dfarsCompliant && <Badge tone="amber">DFARS</Badge>}
-                {m.bioCompatible && <Badge tone="green">Biocompatible</Badge>}
+                {m.bioCompatible ? <Badge tone="green">Biocompatible</Badge> : <span className="text-xs text-slate-600 dark:text-slate-400">See the data sheet for full material properties.</span>}
               </div>
-              <div className="mt-4 text-xs text-slate-600 dark:text-slate-400">Material certificate + Certificate of Conformance included on every shipment. AS9102 FAI report available as a paid add-on.</div>
+              <div className="mt-4 text-xs text-slate-600 dark:text-slate-400">Full material data sheet and a certificate of conformance for the as-built part available on request. Quality and compliance certifications are listed only where confirmed.</div>
             </div>
           </div>
 
