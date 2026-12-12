@@ -35,6 +35,7 @@ const nav = {
     { label: "Material Wizard (AI)", href: "/tools/material-wizard", desc: "Claude-ranked recommendations" },
     { label: "Text to 3D (AI)", href: "/tools/text-to-3d", desc: "Describe a part → printable STL" },
     { label: "Will it print? (AI)", href: "/tools/print-check", desc: "Print-Guaranteed: go/no-go for your printer" },
+    { label: "Deep DFM + auto-repair (AI)", href: "/tools/dfm", desc: "Upload a part → failing-face heatmap + repaired STL" },
     { label: "Design Essentials PDFs", href: "/design-essentials", desc: "Free DFM guides per process" },
     { label: "Reverse-engineer from photo", href: "/tools/reverse-engineer", desc: "Claude vision AI" },
     { label: "Physics & math solvers", href: "/tools/solvers", desc: "Beam · Reynolds · torque · thermal + 10 more" },
