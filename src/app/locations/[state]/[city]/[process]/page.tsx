@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const p = getProcessBySlug(process);
   if (!cityData || !p) return { title: "Location" };
   return {
+    robots: { index: false, follow: true },
     title: `${p.name} in ${cityData.name}, ${cityData.stateAbbr} — Instant Quote`,
     description: `${p.name} manufacturing serving ${cityData.name}, ${cityData.stateAbbr}. 2-7 day turnaround, ITAR-eligible, US-based partner shops. Get an instant CAD quote.`,
   };
