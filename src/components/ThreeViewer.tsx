@@ -9,9 +9,11 @@ interface Props {
   fallbackShape?: "bracket" | "gear" | "torus" | "cube";
   color?: string;
   height?: number;
+  /** When set, render this triangle-soup with per-vertex colors (the DFM heatmap) instead of the file. */
+  coloredGeometry?: { positions: Float32Array; colors: Float32Array } | null;
 }
 
-export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6", height = 360 }: Props) {
+export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6", height = 360, coloredGeometry = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,7 +66,13 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
       // Load geometry
       let mesh: import("three").Mesh | null = null;
       try {
-        if (file) {
+        if (coloredGeometry) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute("position", new THREE.BufferAttribute(coloredGeometry.positions, 3));
+          g.setAttribute("color", new THREE.BufferAttribute(coloredGeometry.colors, 3));
+          g.computeVertexNormals();
+          mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.75, flatShading: true }));
+        } else if (file) {
           const ext = file.name.split(".").pop()?.toLowerCase();
           if (ext === "stl") {
             const { STLLoader } = await import("three-stdlib");
@@ -79,7 +87,7 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
             scene.add(grp);
           }
         }
-        if (!mesh && !file) {
+        if (!mesh && !file && !coloredGeometry) {
           mesh = placeholderMesh(THREE, fallbackShape, color);
         }
         if (mesh) {
@@ -103,7 +111,7 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
-      controls.autoRotate = !file;
+      controls.autoRotate = !file && !coloredGeometry;
       controls.autoRotateSpeed = 0.6;
 
       let raf = 0;
@@ -136,7 +144,7 @@ export function ThreeViewer({ file, fallbackShape = "bracket", color = "#3b82f6"
       disposed = true;
       if (cleanup) cleanup();
     };
-  }, [file, fallbackShape, color, height]);
+  }, [file, fallbackShape, color, height, coloredGeometry]);
 
   return (
     <div ref={containerRef} role="img" aria-label="Interactive 3D model preview — drag to orbit" style={{ height }} className="relative w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950">
