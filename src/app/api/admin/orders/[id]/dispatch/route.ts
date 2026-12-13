@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { slant3d, slant3dFilamentFor, isSlant3dEligibleProcess } from "@/lib/fulfillment/slant3d";
+import { fulfillmentCadUrl } from "@/lib/cad-access";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -28,7 +29,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
   try {
     const result = await slant3d.placeOrder({
-      fileUrl: part.fileUrl,
+      fileUrl: await fulfillmentCadUrl(part),
       filament,
       quantity: quote.quantity,
       address: {

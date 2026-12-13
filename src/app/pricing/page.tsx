@@ -12,6 +12,7 @@ export default function PricingPage() {
           <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Pricing</div>
           <h1 className="text-4xl font-semibold tracking-tight">Per-part pricing that never rebids. Team plans that pay for themselves.</h1>
           <p className="mt-3 text-slate-600 dark:text-slate-400">Every quote is locked for 30 days. Volume discounts up to 40% at 500+ units. Enterprise MSA, PunchOut, and dedicated capacity available on the Business tier.</p>
+          <p className="mt-4 text-sm"><Link href="/pricing/transparency" className="text-brand-600 hover:underline font-medium">See the full published price matrix — every material × process →</Link></p>
         </Container>
       </Section>
       <Section className="py-4">

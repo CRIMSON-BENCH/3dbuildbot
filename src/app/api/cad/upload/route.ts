@@ -1,8 +1,8 @@
-// Uploads the customer's raw CAD file to Vercel Blob and returns a public
-// URL. Called at order-commit time (not at quote time) — we honor the
-// "files never leave your browser until you order" promise. The URL is then
-// stored on the Part and used by Slant 3D (or manual fulfillment) to fetch
-// the STL for printing.
+// Uploads the customer's raw CAD file to a PRIVATE Vercel Blob store at an unguessable key.
+// Called at order-commit time (not at quote time) — we honor the "files never leave your
+// browser until you order" promise. The private URL is stored on the Part server-side only and
+// is NEVER returned to the client; fulfillment (Slant 3D) and the owner reach the bytes through
+// the gated, HMAC-signed /api/cad/[partId] stream — the file is never at a public/guessable URL.
 //
 // Requires: BLOB_READ_WRITE_TOKEN in env (auto-injected when a Blob store is
 // created in Vercel → Storage → Blob).
@@ -50,13 +50,14 @@ export async function POST(req: Request) {
 
   try {
     const blob = await put(key, body, {
-      access: "public",
+      access: "private",
       contentType: "application/octet-stream",
-      addRandomSuffix: false,
-      allowOverwrite: true,
+      addRandomSuffix: true,
     });
     await db.parts.update(part.id, { fileUrl: blob.url });
-    return NextResponse.json({ ok: true, fileUrl: blob.url });
+    // The private blob URL is stored server-side only and never returned to the client.
+    // Fulfillment + the owner reach the bytes through the gated /api/cad/[partId] stream.
+    return NextResponse.json({ ok: true });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "unknown error";
     return NextResponse.json({ error: `blob upload failed: ${msg}` }, { status: 500 });

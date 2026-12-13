@@ -11,6 +11,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { slant3d, slant3dFilamentFor, isSlant3dEligibleProcess } from "@/lib/fulfillment/slant3d";
+import { fulfillmentCadUrl } from "@/lib/cad-access";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -19,9 +20,9 @@ export async function POST(req: Request) {
   }
 
   const body = (await req.json().catch(() => ({}))) as { orderId?: string; fileUrl?: string };
-  const { orderId, fileUrl } = body;
-  if (!orderId || !fileUrl) {
-    return NextResponse.json({ error: "orderId and fileUrl are required" }, { status: 400 });
+  const { orderId, fileUrl: bodyFileUrl } = body;
+  if (!orderId) {
+    return NextResponse.json({ error: "orderId is required" }, { status: 400 });
   }
 
   const order = await db.orders.findById(orderId);
@@ -53,9 +54,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "SLANT3D_API_KEY not configured" }, { status: 500 });
   }
 
+  // Prefer the private part's short-lived signed gated URL; fall back to an explicit body URL.
+  const part = quote.partId ? await db.parts.findById(quote.partId) : null;
+  const dispatchUrl = part?.fileUrl ? await fulfillmentCadUrl(part) : bodyFileUrl;
+  if (!dispatchUrl) {
+    return NextResponse.json({ error: "no CAD file on the part and no fileUrl provided" }, { status: 400 });
+  }
+
   try {
     const result = await slant3d.placeOrder({
-      fileUrl,
+      fileUrl: dispatchUrl,
       filament,
       quantity: quote.quantity,
       address: {

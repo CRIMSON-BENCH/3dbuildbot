@@ -11,6 +11,7 @@ import { db, type User } from "./db";
 import { userId, teamId } from "./ids";
 import { currentUser as clerkCurrentUser } from "@clerk/nextjs/server";
 import { LEGAL_VERSION } from "@crimson-bench/core/legal";
+import { recordLegalConsent } from "./legal-consent-store";
 
 /**
  * The current signed-in user as a local User record, or null.
@@ -48,8 +49,9 @@ export async function getCurrentUser(): Promise<User | null> {
     await db.teams.create({ id: tId, name: `${displayName.split(" ")[0]}'s team`, ownerId: uId, memberIds: [uId], plan: "free", createdAt: Date.now(), creditBalance: 0 });
     await db.users.create(newUser);
     // Versioned, timestamped legal-consent record at first sign-in (BUILD-SPEC §3.6), in case the
-    // Clerk webhook hasn't fired yet. Deduped by the "legal.consent" action per user.
+    // Clerk webhook hasn't fired yet. Local audit log + the canonical shared cross-app table.
     await db.audit.log({ teamId: tId, actorId: uId, action: "legal.consent", entity: "user", entityId: uId, detail: `version=${LEGAL_VERSION} source=clerk.first-signin appId=${process.env.NEXT_PUBLIC_APP_ID ?? "3db"}` });
+    await recordLegalConsent({ userId: uId, version: LEGAL_VERSION, kind: "first-signin" });
     return newUser;
   } catch {
     return null;

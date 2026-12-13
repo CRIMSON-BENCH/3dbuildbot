@@ -3,15 +3,20 @@
 // /api/store/[slug]/access, then shows either a license picker + Buy, or a gated Download that
 // resolves to a short-lived signed URL.
 import { useEffect, useState } from "react";
+import { acknowledgementText } from "@crimson-bench/core/legal";
 
 interface License { id: string; name: string; priceUsdCents: number; terms: string }
 interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[] }
+
+// Per-purchase clickwrap copy (operative, from the shared legal layer).
+const ACK = acknowledgementText({ appName: "3DBuildBot", context: "purchase" });
 
 export function StoreBuyPanel({ slug }: { slug: string }) {
   const [access, setAccess] = useState<Access | null>(null);
   const [licenseId, setLicenseId] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [printQuote, setPrintQuote] = useState<{ total: string; lead: string; creator: string | null } | null>(null);
 
@@ -26,7 +31,7 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
     setBusy(true); setErr(null);
     try {
       const r = await fetch(`/api/store/${slug}/checkout`, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license: licenseId }),
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ license: licenseId, acknowledged: agreed }),
       });
       if (r.status === 401) { window.location.href = `/sign-in?redirect_url=${encodeURIComponent(`/store/${slug}`)}`; return; }
       const d = await r.json();
@@ -88,7 +93,13 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
           </label>
         ))}
       </div>
-      <button onClick={buy} disabled={busy} className={`mt-4 ${primary}`}>
+      {access.signedIn && (
+        <label className="mt-4 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" />
+          <span>{ACK} <a href="/terms" className="underline">Terms</a> · <a href="/refunds" className="underline">Refund Policy</a></span>
+        </label>
+      )}
+      <button onClick={buy} disabled={busy || (access.signedIn && !agreed)} className={`mt-3 ${primary}`}>
         {busy ? "…" : access.signedIn ? "Buy & download" : "Sign in to buy"}
       </button>
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Instant digital download. Files are served over a secure, expiring link after purchase.</p>

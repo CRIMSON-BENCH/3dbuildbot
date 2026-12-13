@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const stateData = STATES.find((s) => s.slug === state);
   if (!industry || !stateData) return { title: "Industry" };
   return {
+    robots: { index: false, follow: true },
     title: `${industry.name} Manufacturing in ${stateData.name} — CNC + 3D Printing`,
     description: `On-demand manufacturing for ${industry.name} companies in ${stateData.name}. FDM, SLS, MJF, and 5-axis CNC. US supplier network, 3-14 day turnaround.`,
   };

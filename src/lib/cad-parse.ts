@@ -11,7 +11,7 @@ export interface ParsedCad {
   fileSize: number;
   hash: string;
   isReal: boolean;
-  parser: "stl" | "step" | "obj" | "synthetic";
+  parser: "stl" | "step" | "obj" | "3mf" | "synthetic";
 }
 
 export async function parseCad(file: File): Promise<ParsedCad> {
@@ -27,6 +27,9 @@ export async function parseCad(file: File): Promise<ParsedCad> {
   }
   if (ext === "step" || ext === "stp") {
     try { return await parseStep(file, buf, hash); } catch { /* fall through */ }
+  }
+  if (ext === "3mf") {
+    try { return await parseThreeMf(file, buf, hash); } catch { /* fall through */ }
   }
   return synthetic(file, hash, ext);
 }
@@ -55,6 +58,43 @@ async function parseStl(file: File, buf: ArrayBuffer, hash: string): Promise<Par
     hash,
     isReal: true,
     parser: "stl",
+  };
+}
+
+// Real 3MF geometry via three-stdlib's ThreeMFLoader (3MF ships in millimetres by spec).
+async function parseThreeMf(file: File, buf: ArrayBuffer, hash: string): Promise<ParsedCad> {
+  const THREE = await import("three");
+  const { ThreeMFLoader } = await import("three-stdlib");
+  const grp = new ThreeMFLoader().parse(buf);
+  grp.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(grp);
+  let vol = 0, tri = 0;
+  const v = new THREE.Vector3();
+  grp.traverse((n) => {
+    const mesh = n as import("three").Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const pos = g.attributes.position.array as ArrayLike<number>;
+    const m = mesh.matrixWorld;
+    for (let i = 0; i < pos.length; i += 9) {
+      const a = v.set(pos[i], pos[i + 1], pos[i + 2]).applyMatrix4(m).clone();
+      const b = v.set(pos[i + 3], pos[i + 4], pos[i + 5]).applyMatrix4(m).clone();
+      const c = v.set(pos[i + 6], pos[i + 7], pos[i + 8]).applyMatrix4(m).clone();
+      vol += (a.x * (b.y * c.z - b.z * c.y) + b.x * (c.y * a.z - c.z * a.y) + c.x * (a.y * b.z - a.z * b.y)) / 6;
+      tri++;
+    }
+  });
+  if (tri === 0) return synthetic(file, hash, "3mf");
+  const size = box.getSize(new THREE.Vector3());
+  return {
+    volumeCm3: Math.abs(vol) / 1000,
+    bboxMm: { x: r(size.x), y: r(size.y), z: r(size.z) },
+    triangleCount: tri,
+    filename: file.name,
+    fileSize: file.size,
+    hash,
+    isReal: true,
+    parser: "3mf",
   };
 }
 
@@ -152,7 +192,7 @@ async function parseStep(file: File, buf: ArrayBuffer, hash: string): Promise<Pa
   };
 }
 
-function synthetic(file: File, hash: string, ext: string): ParsedCad {
+function synthetic(file: File, hash: string, _ext: string): ParsedCad {
   const seed = hashStr(file.name);
   const volumeCm3 = 12 + (seed % 180);
   const bboxMm = { x: 30 + (seed % 90), y: 20 + ((seed >> 4) % 80), z: 15 + ((seed >> 8) % 60) };
@@ -164,7 +204,7 @@ function synthetic(file: File, hash: string, ext: string): ParsedCad {
     fileSize: file.size,
     hash,
     isReal: false,
-    parser: ext === "step" || ext === "stp" ? "step" : "synthetic",
+    parser: "synthetic",
   };
 }
 

@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const i = INDUSTRIES.find((x) => x.slug === industry);
   if (!c || !i) return { title: "Certification × Industry" };
   return {
+    robots: { index: false, follow: true },
     title: `${c.name} Manufacturing for ${i.name} — Compliant Parts On-Demand | 3DBuildBot`,
     description: `${c.name}-compliant manufacturing for ${i.name} engineering teams. Full CoC, material certs, and audit-ready documentation on every order.`,
   };

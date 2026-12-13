@@ -236,6 +236,77 @@ export async function listCatalogProducts(opts: { limit?: number; offset?: numbe
   return CATALOG_PRODUCTS.slice(offset, offset + limit);
 }
 
+// ---- faceted + text search (marketplace browse) ----
+// Pushes family + free-text to Supabase PostgREST when configured (so it scales to the 520K),
+// then applies price / license / creator facets + sort in-app. Against the sample set it all runs
+// in-memory. The exact PostgREST facet SQL is tunable to the real table (see rowToProduct mapping).
+export interface CatalogFacets {
+  q?: string;
+  family?: string;
+  license?: LicenseId;
+  maxPriceCents?: number;
+  freeOnly?: boolean;
+  creatorOnly?: boolean;
+  sort?: "relevance" | "name" | "price-asc" | "price-desc";
+  limit?: number;
+  offset?: number;
+}
+
+export function minPriceCents(p: CatalogProduct): number {
+  return Math.min(...p.licenses.map((l) => l.priceUsdCents));
+}
+
+export function catalogFamilies(): string[] {
+  return Array.from(new Set(CATALOG_PRODUCTS.map((p) => p.family)));
+}
+
+function matchesFacets(p: CatalogProduct, f: CatalogFacets): boolean {
+  if (f.family && p.family !== f.family) return false;
+  if (f.license && !p.licenses.some((l) => l.id === f.license)) return false;
+  if (f.creatorOnly && !p.creator) return false;
+  if (f.freeOnly && !p.licenses.some((l) => l.priceUsdCents === 0)) return false;
+  if (f.maxPriceCents != null && minPriceCents(p) > f.maxPriceCents) return false;
+  if (f.q && f.q.trim()) {
+    const hay = `${p.name} ${p.tagline} ${p.keywords} ${p.whoFor.join(" ")} ${p.whatsInside.join(" ")}`.toLowerCase();
+    const terms = f.q.toLowerCase().split(/\s+/).filter((t) => t.length > 1);
+    if (!terms.every((t) => hay.includes(t))) return false;
+  }
+  return true;
+}
+
+function sortProducts(list: CatalogProduct[], sort: CatalogFacets["sort"]): CatalogProduct[] {
+  const s = [...list];
+  if (sort === "name") s.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === "price-asc") s.sort((a, b) => minPriceCents(a) - minPriceCents(b));
+  else if (sort === "price-desc") s.sort((a, b) => minPriceCents(b) - minPriceCents(a));
+  return s;
+}
+
+/** Faceted + text search over the catalog. Supabase when configured, else the sample set. */
+export async function searchCatalogProducts(f: CatalogFacets): Promise<{ products: CatalogProduct[]; total: number }> {
+  const limit = Math.min(f.limit ?? 48, 96);
+  const offset = f.offset ?? 0;
+
+  let pool: CatalogProduct[] | null = null;
+  if (SB_ENABLED) {
+    const parts: string[] = ["select=*"];
+    if (f.family) parts.push(`family=eq.${encodeURIComponent(f.family)}`);
+    if (f.creatorOnly) parts.push(`creator=not.is.null`);
+    if (f.q && f.q.trim()) {
+      const like = `*${f.q.trim().replace(/[*,()]/g, "")}*`;
+      parts.push(`or=(name.ilike.${encodeURIComponent(like)},keywords.ilike.${encodeURIComponent(like)},tagline.ilike.${encodeURIComponent(like)})`);
+    }
+    parts.push(`limit=512`); // fetch a generous page, then facet/sort/paginate in-app
+    const rows = await sbFetch(parts.join("&"));
+    if (rows) pool = rows.map(rowToProduct);
+  }
+  if (!pool) pool = CATALOG_PRODUCTS;
+
+  const filtered = pool.filter((p) => matchesFacets(p, f));
+  const sorted = sortProducts(filtered, f.sort ?? "relevance");
+  return { products: sorted.slice(offset, offset + limit), total: sorted.length };
+}
+
 export function defaultLicense(p: CatalogProduct): ProductLicense {
   return p.licenses[0];
 }

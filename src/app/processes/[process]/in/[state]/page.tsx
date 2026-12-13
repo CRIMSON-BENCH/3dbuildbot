@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ process: 
   const s = STATES.find((x) => x.slug === state);
   if (!p || !s) return { title: "Process in State" };
   return {
+    robots: { index: false, follow: true },
     title: `${p.name} in ${s.name} — Instant Quote + Fast Delivery`,
     description: `${p.name} manufacturing serving ${s.name} engineering teams. 3-14 day turnaround, US-based partner-shop network.`,
   };

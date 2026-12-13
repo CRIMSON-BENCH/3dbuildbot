@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ country: 
   const p = getProcessBySlug(process);
   if (!c || !p) return { title: "Location" };
   return {
+    robots: { index: false, follow: true },
     title: `${p.name} in ${c.name}, ${c.country} — Instant Quote`,
     description: `${p.name} manufacturing delivered to ${c.name}, ${c.country}. 3-7 day international shipping via DHL/FedEx, landed-cost pricing.`,
   };

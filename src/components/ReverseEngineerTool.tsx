@@ -1,7 +1,8 @@
 "use client";
-import { useState, useRef } from "react";
+import { useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { AiDisclaimer } from "./AiDisclaimer";
+import { ThreeViewer } from "./ThreeViewer";
 
 interface Analysis {
   summary: string;
@@ -15,13 +16,29 @@ interface Analysis {
   manufacturable: boolean;
 }
 
+interface StarterModel {
+  stlBase64: string;
+  metadata: { bboxMm: { x: number; y: number; z: number }; volumeCm3: number; triangleCount: number };
+  printable: boolean;
+  quote: { process: string; material: string; unitPriceCents: number; totalPriceCents: number; leadTimeDays: string } | null;
+}
+
+function b64ToFile(b64: string, name: string): File {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], name, { type: "model/stl" });
+}
+
 export function ReverseEngineerTool() {
   const [files, setFiles] = useState<File[]>([]);
   const [scaleHint, setScaleHint] = useState("US quarter (24.26mm)");
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ analysis: Analysis; usingMock: boolean } | null>(null);
+  const [result, setResult] = useState<{ analysis: Analysis; usingMock: boolean; model?: StarterModel } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const stlFile = useMemo(() => (result?.model ? b64ToFile(result.model.stlBase64, "reverse-engineered.stl") : null), [result?.model]);
 
   function addFiles(fl: FileList | null) {
     if (!fl) return;
@@ -38,7 +55,16 @@ export function ReverseEngineerTool() {
     const res = await fetch("/api/reverse-engineer", { method: "POST", body: fd });
     const data = await res.json();
     setBusy(false);
-    if (data.ok) setResult({ analysis: data.analysis, usingMock: !!data.usingMock });
+    if (data.ok) setResult({ analysis: data.analysis, usingMock: !!data.usingMock, model: data.model });
+  }
+
+  function downloadStl() {
+    if (!stlFile) return;
+    const url = URL.createObjectURL(stlFile);
+    const a = document.createElement("a");
+    a.href = url; a.download = stlFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -73,7 +99,7 @@ export function ReverseEngineerTool() {
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. dishwasher latch, drone motor mount" className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm" />
           </label>
         </div>
-        <div className="mt-4"><button onClick={submit} disabled={busy || files.length === 0} className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Analyzing with Claude vision…" : "Analyze part →"}</button></div>
+        <div className="mt-4"><button onClick={submit} disabled={busy || files.length === 0} className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-medium py-2.5">{busy ? "Analyzing with Claude vision…" : "Analyze → printable STL →"}</button></div>
       </div>
 
       {result && (
@@ -106,9 +132,31 @@ export function ReverseEngineerTool() {
             </ul>
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 italic">{result.analysis.notes}</div>
+
+          {/* Lane 9: the orderable, print-checked starter STL generated from the estimate */}
+          {result.model && stlFile && (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+              <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-2">Starter STL · parametric, print-checked</div>
+              <ThreeViewer file={stlFile} height={240} />
+              <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-mono">
+                <div className="rounded bg-slate-50 dark:bg-slate-800/50 p-2"><div className="text-slate-500">Bbox</div>{result.model.metadata.bboxMm.x}×{result.model.metadata.bboxMm.y}×{result.model.metadata.bboxMm.z}mm</div>
+                <div className="rounded bg-slate-50 dark:bg-slate-800/50 p-2"><div className="text-slate-500">Volume</div>{result.model.metadata.volumeCm3.toFixed(1)} cm³</div>
+                <div className="rounded bg-slate-50 dark:bg-slate-800/50 p-2"><div className="text-slate-500">Mesh</div>{result.model.printable ? "watertight ✓" : "check"}</div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button onClick={downloadStl} className="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">↓ Download STL</button>
+                {result.model.quote && (
+                  <Link href={`/quote?process=${result.model.quote.process}&material=${result.model.quote.material}`} className="px-3 py-2 rounded-lg border border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300 text-xs font-medium">
+                    Order this print — from ${(result.model.quote.unitPriceCents / 100).toFixed(2)} · {result.model.quote.leadTimeDays} →
+                  </Link>
+                )}
+              </div>
+              <p className="mt-2 text-[10px] text-slate-500">A parametric starting model from the photo estimate — reprint-ready, but validate critical dimensions and fits before production.</p>
+            </div>
+          )}
+
           <div className="pt-2 border-t border-brand-200 dark:border-brand-800">
-            <Link href={`/quote?material=${result.analysis.materialGuess}&process=${result.analysis.processRecommendation}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium">Quote a real part → </Link>
-            <Link href="/book-a-call" className="ml-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium">Talk to an engineer</Link>
+            <Link href="/book-a-call" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium">Talk to an engineer</Link>
           </div>
           <AiDisclaimer className="pt-1" />
         </div>

@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createSubscriptionCheckout } from "@/lib/stripe";
+import { trackEvent } from "@/lib/analytics";
 
 const schema = z.object({ plan: z.enum(["teams-monthly", "teams-annual"]) });
 const BASE = "https://www.3dbuildbot.com";
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
       successUrl: `${BASE}/dashboard/billing?ok=1`,
       cancelUrl: `${BASE}/pricing`,
     });
+    await trackEvent("checkout_started", { kind: "subscription", plan }); // funnel: checkout
     return NextResponse.json({ ok: true, url });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "checkout failed";

@@ -5,7 +5,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 
-const SECRET = new TextEncoder().encode(process.env.AUTH_SECRET || "dev-only-secret-please-set-AUTH_SECRET-in-env");
+import { authSecret } from "@/lib/auth-secret";
+
 const DOWNLOAD_TTL_SEC = 300; // signed download URLs live 5 minutes (§3.5)
 export const DOWNLOAD_TTL_SECONDS = DOWNLOAD_TTL_SEC;
 
@@ -49,12 +50,12 @@ export async function signDownloadToken(opts: { productId: string; userId: strin
     .setSubject(opts.userId)
     .setIssuedAt()
     .setExpirationTime(`${DOWNLOAD_TTL_SEC}s`)
-    .sign(SECRET);
+    .sign(authSecret());
 }
 
 export async function verifyDownloadToken(token: string): Promise<DownloadToken | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, authSecret());
     return { productId: String(payload.productId), sub: String(payload.sub), blobKey: String(payload.blobKey), exp: Number(payload.exp) };
   } catch {
     return null;

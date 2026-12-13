@@ -9,9 +9,13 @@ import { createCheckoutSession } from "@/lib/stripe";
 import { grantEntitlement } from "@/lib/entitlements";
 import { getCreatorAccount, createMarketplaceCheckout } from "@/lib/connect";
 import { productMetadata } from "@crimson-bench/core/stripe";
+import { trackEvent } from "@/lib/analytics";
+import { db } from "@/lib/db";
+import { recordLegalConsent } from "@/lib/legal-consent-store";
+import { buildConsentRecord } from "@crimson-bench/core/legal";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://www.3dbuildbot.com";
-const schema = z.object({ license: z.string().optional() });
+const schema = z.object({ license: z.string().optional(), acknowledged: z.boolean().optional() });
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -26,11 +30,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const productId = catalogProductId(p);
   const successUrl = `${BASE}/store/${slug}?purchased=1`;
 
+  // Per-purchase clickwrap (BUILD-SPEC §3.6): the buyer must accept the Terms + 3DB disclaimer
+  // before any license is granted. Record a versioned, auditable purchase-consent row to the
+  // shared legal_consents table (and the local audit log, which always holds the record).
+  if (body.acknowledged !== true) {
+    return NextResponse.json({ ok: false, error: "consent_required" }, { status: 400 });
+  }
+  {
+    const consent = buildConsentRecord({ userId: user.id, appId: APP_ID, context: "purchase", ref: productId });
+    await recordLegalConsent({ userId: user.id, version: consent.version, kind: "purchase", ref: consent.ref, appId: APP_ID });
+    await db.audit.log({ teamId: user.teamId, actorId: user.id, action: "legal.consent.purchase", entity: "product", entityId: productId, detail: `version=${consent.version} ref=${productId}` });
+  }
+
   // Free license — grant immediately, no checkout.
   if (lic.priceUsdCents === 0) {
     await grantEntitlement({ userId: user.id, teamId: user.teamId, productId, license: lic.id, via: "free-license" });
     return NextResponse.json({ ok: true, url: successUrl, free: true });
   }
+
+  await trackEvent("checkout_started", { kind: "store", license: lic.id }); // funnel: checkout
 
   const metadata = {
     ...productMetadata({ appId: APP_ID, family: p.family, catalog: CATALOG, seoSlug: p.slug, license: lic.id }),
