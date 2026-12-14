@@ -164,12 +164,12 @@ export function TextTo3DTool() {
             {result.notes && <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{result.notes}</p>}
             <div className="flex flex-wrap gap-2">
               <button onClick={download} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium hover:border-brand-500">Download STL</button>
-              <button onClick={quoteIt} disabled={quoting} className="rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white px-3 py-2 text-sm font-medium">
+              <button onClick={quoteIt} disabled={quoting} data-commerce="true" className="rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white px-3 py-2 text-sm font-medium">
                 {quoting ? "Pricing…" : "Get an instant quote"}
               </button>
             </div>
             {quote && (
-              <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">
+              <div data-commerce="true" className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">
                 <strong>{quote.total}</strong> in FDM / PLA, qty 1 · lead {quote.lead}. <a href="/quote" className="underline">Customize & order →</a>
               </div>
             )}

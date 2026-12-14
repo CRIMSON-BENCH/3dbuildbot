@@ -60,7 +60,7 @@ export default function Home() {
               Upload your CAD file and 3DBuildBot returns a production-ready quote in seconds — across FDM, SLS, SLA, MJF, and 5-axis CNC. Built for engineering teams that ship hardware, not Gantt charts.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/quote" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm shadow-brand-600/20">
+              <Link href="/quote" data-commerce="true" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-medium shadow-sm shadow-brand-600/20">
                 Upload a part →
               </Link>
               <Link href="/contact" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium">
@@ -352,7 +352,7 @@ export default function Home() {
               <p className="mt-2 text-brand-100">Drop a part above — or talk to a manufacturing engineer about volume tooling, hybrid workflows, and dedicated capacity reservations.</p>
             </div>
             <div className="flex gap-3 shrink-0">
-              <Link href="/quote" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg bg-white hover:bg-slate-100 text-brand-700 font-medium">
+              <Link href="/quote" data-commerce="true" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg bg-white hover:bg-slate-100 text-brand-700 font-medium">
                 Upload a part →
               </Link>
               <Link href="/contact" className="inline-flex items-center gap-1.5 px-6 py-3 rounded-lg border border-brand-400 hover:bg-brand-700 text-white font-medium">

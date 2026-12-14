@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -33,6 +33,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
 };
 
+// viewport-fit=cover lets env(safe-area-inset-*) resolve to real values inside
+// the edge-to-edge Capacitor WebView (status bar / Dynamic Island / home
+// indicator), so the safe-area CSS in globals.css can reserve them.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 const themeScript = `
   try {
     const t = localStorage.getItem('theme') || 'system';
@@ -41,11 +50,26 @@ const themeScript = `
   } catch (e) {}
 `;
 
+// Native-app detection, pre-paint (no flash). The Capacitor iOS/Android shells
+// append a distinct UA token (see capacitor.config.ts + src/lib/companion.ts).
+// `.ios-companion` drives the free-companion CSS (hides pricing / quote-pay /
+// purchase UI) per App Store Guideline 3.1.1. Android keeps full commerce;
+// the normal web gets neither class. Tokens are inlined here to run before
+// hydration — keep them in sync with src/lib/companion.ts.
+const companionScript = `
+  try {
+    var ua = navigator.userAgent || '';
+    if (ua.indexOf('3DBuildBotiOS') !== -1) document.documentElement.classList.add('ios-companion');
+    else if (ua.indexOf('3DBuildBotAndroid') !== -1) document.documentElement.classList.add('android-app');
+  } catch (e) {}
+`;
+
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: companionScript }} />
         {/* Preconnect + DNS-prefetch to reduce TTFB on third-party fetches */}
         <link rel="preconnect" href="https://api.stripe.com" />
         <link rel="preconnect" href="https://js.stripe.com" />

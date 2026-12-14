@@ -146,7 +146,23 @@ export function QuoteWidget() {
   const selFinish = finishes.find((f) => f.key === finish);
 
   return (
-    <div className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl shadow-brand-500/5">
+    <>
+    {/* iOS free-companion build (App Store Guideline 3.1.1): the live-pricing
+        quote engine is a commerce surface, so it's hidden and replaced with a
+        viewer-friendly card. CSS in globals.css toggles these by the
+        `.ios-companion` class — see src/lib/companion.ts. */}
+    <div className="companion-only rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 text-center shadow-xl shadow-brand-500/5">
+      <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400">3DBuildBot app</div>
+      <h3 className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">Your engineering companion</h3>
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+        Browse manufacturing processes and materials, read the DFM guides, and run the free design
+        tools — the 3D CAD inspector, tolerance calculator, and more.
+      </p>
+      <Link href="/companion" className="mt-6 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium">
+        See what&rsquo;s inside →
+      </Link>
+    </div>
+    <div data-commerce="true" className="relative rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xl shadow-brand-500/5">
       <div className="grid lg:grid-cols-2 gap-0">
         {/* Left: upload + inputs */}
         <div className="p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
@@ -359,5 +375,6 @@ export function QuoteWidget() {
         </div>
       </div>
     </div>
+    </>
   );
 }
