@@ -31,3 +31,17 @@ body {
 .prose-brand ul { @apply my-4 space-y-2 list-disc pl-6 text-slate-700 dark:text-slate-300; }
 .prose-brand a { @apply text-brand-600 hover:text-brand-700 dark:text-brand-400 underline underline-offset-2; }
 .prose-brand code { @apply px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-sm font-mono; }
+
+/* ---------------------------------------------------------------------------
+   iOS free-companion build (App Store Guideline 3.1.1)
+   `.ios-companion` is added to <html> pre-paint when the Capacitor iOS WebView
+   UA marker is present (see layout.tsx + src/lib/companion.ts). It removes all
+   pricing / quote-pay / purchase UI so the iOS app reads as a viewer/companion.
+   Android (`.android-app`) and the normal web are untouched — no rules target
+   them, so they keep the full commerce experience.
+   - [data-commerce]  → commerce UI, hidden inside the companion build.
+   - .companion-only  → a viewer-friendly notice, shown only in the companion.
+--------------------------------------------------------------------------- */
+.companion-only { display: none; }
+.ios-companion .companion-only { display: block; }
+.ios-companion [data-commerce] { display: none !important; }

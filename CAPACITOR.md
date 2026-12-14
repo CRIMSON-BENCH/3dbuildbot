@@ -28,7 +28,23 @@ npm run cap:open:android  # opens Android Studio → Run / Build ▸ Generate Si
   `server.url` to a Vercel preview URL to test an unreleased build inside the app.
 - `allowNavigation` in `capacitor.config.ts` whitelists Stripe, Clerk (Google/Apple/Microsoft
   sign-in), and the app's own domains so auth + checkout work inside the WebView.
+- The shell loads the live domain `https://3dbuildbot.com`.
 - Store submission details (icons, screenshots, privacy strings) live in `APP-STORE-SUBMISSION.md`.
+
+## Free-companion (iOS) + UA markers
+Each shell appends a distinct token to its WebView user-agent (`ios.appendUserAgent` /
+`android.appendUserAgent` in `capacitor.config.ts`):
+
+- **iOS → `3DBuildBotiOS`.** The web app detects this marker and runs a **free-companion** build:
+  all pricing, instant-quote/quote-pay, checkout, and purchase UI is removed, per **App Store
+  Review Guideline 3.1.1**. On iOS the app is a viewer — browse processes, materials, guides, and
+  the free design tools. Detection + the blocked route list live in `src/lib/companion.ts`; the
+  gate is enforced in `src/middleware.ts` (commerce pages → `/companion`, commerce APIs → 403) and
+  in CSS (`.ios-companion [data-commerce]` hidden; `.companion-only` shown) set pre-paint in
+  `src/app/layout.tsx`.
+- **Android → `3DBuildBotAndroid`.** Android keeps the **full commerce** experience (quotes +
+  ordering). The marker is set for parity and future use; nothing gates on it today.
+- **Web** carries neither marker and is completely unchanged.
 
 ## Build-verification status
 The **web app** the shell wraps is verified (`next build` exits 0). The **native binaries** must be
