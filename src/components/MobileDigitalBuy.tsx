@@ -1,38 +1,106 @@
 "use client";
-// Apple In-App Purchase entry for DIGITAL downloads (STL / design-file licenses)
-// on iOS. Apple Guideline 3.1.1 requires IAP — not Stripe — for digital goods
-// unlocked in the app, so the catalog store's paid-license purchase swaps to
-// this flow under the iOS UA (see StoreBuyPanel). Physical print-on-demand and
-// the quote → order flow keep using Stripe and are unaffected.
+// Apple IAP path for DIGITAL downloads (STL / design-file licenses) on iOS.
+// Apple requires IAP (not Stripe) for digital goods, and the IAP catalog is
+// FIXED — you can't mint a product per STL. So digital licenses are unlocked by
+// spending WALLET TOKENS: the user tops up the wallet with a fixed set of token
+// packs via Apple IAP (the shared MobileTokenStore), then spends tokens to
+// unlock a license (POST /api/store/[slug]/unlock → grants the entitlement →
+// the panel flips to the gated download). Physical print-on-demand and the
+// quote → order flow keep using Stripe and are unaffected; web/Android buy a
+// license directly with Stripe.
 //
-// Uses the shared `<MobileTokenStore appId="3db" …/>` from
-// `@crimson-bench/core/mobile-iap` (native CbStoreKit bridge under mobile/ios/),
-// the same pattern as PolySim PR CRIMSON-BENCH/PolySimOS#24.
-//
-// NOTE (mother-verified via Vercel): this import needs @crimson-bench/core
-// ^0.4.0, which cannot be installed in this session (no GitHub Packages token),
-// so it is not locally type-checked/built. The exact MobileTokenStore prop
-// surface is reconciled against the published 0.4.0 package on the Vercel build.
-import { MobileTokenStore } from "@crimson-bench/core/mobile-iap";
+// The token-pack store (the <MobileTokenStore appId="3db" …/> from
+// `@crimson-bench/core/mobile-iap`, PolySim PR #24 pattern) is wired in the
+// follow-up commit — that import needs @crimson-bench/core ^0.4.0, which can't
+// be installed in this session (no registry token), so it is build-verified on
+// Vercel. Everything else here (the token-spend unlock) builds locally.
+import { useState } from "react";
 
-interface License {
+export interface MobileLicense {
   id: string;
   name: string;
   priceUsdCents: number;
   terms: string;
+  tokenCost: number;
 }
 
-export function MobileDigitalBuy({ slug, licenses }: { slug: string; licenses: License[] }) {
+export function MobileDigitalBuy({
+  slug,
+  licenses,
+  tokenBalance,
+  onUnlocked,
+}: {
+  slug: string;
+  licenses: MobileLicense[];
+  tokenBalance: number | null;
+  onUnlocked: () => void;
+}) {
+  const lic = licenses[0];
+  const cost = lic?.tokenCost ?? 0;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const enough = tokenBalance != null && tokenBalance >= cost;
+
+  async function unlock() {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await fetch(`/api/store/${slug}/unlock`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ license: lic?.id }),
+      });
+      if (r.status === 401) {
+        window.location.href = `/sign-in?redirect_url=${encodeURIComponent(`/store/${slug}`)}`;
+        return;
+      }
+      const d = await r.json();
+      if (!d.ok) {
+        throw new Error(
+          d.error === "need_tokens"
+            ? `Need ${d.needed} tokens — you have ${d.balance}. Add a token pack below.`
+            : d.error === "wallet_unavailable"
+              ? "Token wallet isn't available yet."
+              : d.error || "Unlock failed",
+        );
+      }
+      onUnlocked();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <MobileTokenStore
-      appId="3db"
-      // The design-file license is the purchasable digital product; map each
-      // license to its App Store product id via the shared store config.
-      productId={`store:${slug}`}
-      products={licenses.map((l) => ({ id: l.id, name: l.name, priceUsdCents: l.priceUsdCents, terms: l.terms }))}
-      // On a completed App Store purchase the native bridge grants the
-      // entitlement; refresh so the panel flips to the gated download.
-      onPurchased={() => window.location.reload()}
-    />
+    <div>
+      {lic && (
+        <>
+          <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">{cost.toLocaleString()} tokens</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">${(lic.priceUsdCents / 100).toFixed(2)} value · {lic.name}</div>
+        </>
+      )}
+      {tokenBalance != null && (
+        <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">Your balance: <strong>{tokenBalance.toLocaleString()}</strong> tokens</div>
+      )}
+      <button
+        onClick={unlock}
+        disabled={busy || !enough}
+        className="mt-3 w-full rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-sm font-semibold py-3"
+      >
+        {busy ? "Unlocking…" : `Unlock for ${cost.toLocaleString()} tokens`}
+      </button>
+
+      {!enough && (
+        <div className="mt-3 rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+          <div className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Add tokens</div>
+          {/* Follow-up commit swaps this for <MobileTokenStore appId="3db" …/> (Apple IAP packs). */}
+          <p className="text-xs text-slate-500 dark:text-slate-400">Buy a token pack in the App Store, then unlock instantly.</p>
+        </div>
+      )}
+
+      {err && <div className="mt-3 text-xs text-red-600 dark:text-red-400">{err}</div>}
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Digital downloads unlock with wallet tokens, topped up securely through the App Store.</p>
+    </div>
   );
 }

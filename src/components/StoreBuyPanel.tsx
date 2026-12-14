@@ -10,8 +10,8 @@ import { useIsIOSCompanion } from "@/lib/useIsIOSCompanion";
 // Digital license purchases use Apple IAP on iOS (Guideline 3.1.1). Client-only.
 const MobileDigitalBuy = dynamic(() => import("./MobileDigitalBuy").then((m) => m.MobileDigitalBuy), { ssr: false });
 
-interface License { id: string; name: string; priceUsdCents: number; terms: string }
-interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[] }
+interface License { id: string; name: string; priceUsdCents: number; terms: string; tokenCost: number }
+interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[]; tokenBalance: number | null }
 
 // Per-purchase clickwrap copy (operative, from the shared legal layer).
 const ACK = acknowledgementText({ appName: "3DBuildBot", context: "purchase" });
@@ -88,8 +88,9 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
   return (
     <div className={shell}>
       {isIOS ? (
-        // iOS: digital downloads are a digital good → Apple IAP, not Stripe.
-        <MobileDigitalBuy slug={slug} licenses={access.licenses} />
+        // iOS: digital downloads are a digital good → Apple IAP (token packs),
+        // not Stripe. Unlock a license by spending wallet tokens.
+        <MobileDigitalBuy slug={slug} licenses={access.licenses} tokenBalance={access.tokenBalance} onUnlocked={() => window.location.reload()} />
       ) : (
         <>
           <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">${(lic.priceUsdCents / 100).toFixed(2)}</div>
