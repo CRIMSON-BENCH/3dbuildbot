@@ -3,10 +3,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
-// Menu entries that lead into a paid flow (store, creator payouts). Tagged
-// data-commerce so the iOS free-companion build hides them (Guideline 3.1.1).
-const COMMERCE_HREFS = new Set(["/store", "/dashboard/creator", "/tools/vendor-compare"]);
-
 const nav = {
   Capabilities: [
     { label: "FDM 3D Printing", href: "/processes/fdm", desc: "Thermoplastics · 2–4 days" },
@@ -92,7 +88,7 @@ export function Nav() {
                   <div className="absolute left-0 top-full pt-2 w-[500px] animate-fade-in">
                     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-2 grid grid-cols-2 gap-1">
                       {items.map((it) => (
-                        <Link key={it.href} href={it.href} data-commerce={COMMERCE_HREFS.has(it.href) ? "true" : undefined} className="flex flex-col rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800 group">
+                        <Link key={it.href} href={it.href} className="flex flex-col rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800 group">
                           <span className="text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400">{it.label}</span>
                           {it.desc && <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{it.desc}</span>}
                         </Link>
@@ -110,7 +106,7 @@ export function Nav() {
           </Link>
           <ThemeToggle />
           <Link href="/login" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
-          <Link href="/quote" data-commerce="true" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-sm shadow-brand-600/20 transition-colors">
+          <Link href="/quote" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-sm shadow-brand-600/20 transition-colors">
             Get instant quote
           </Link>
           <button onClick={() => setMobile((m) => !m)} className="lg:hidden p-2 -mr-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">
@@ -125,7 +121,7 @@ export function Nav() {
               <summary className="text-sm font-semibold py-2 cursor-pointer">{label}</summary>
               <div className="pl-3 space-y-1 pb-2">
                 {items.map((it) => (
-                  <Link key={it.href} href={it.href} data-commerce={COMMERCE_HREFS.has(it.href) ? "true" : undefined} onClick={() => setMobile(false)} className="block text-sm py-1.5 text-slate-600 dark:text-slate-400">
+                  <Link key={it.href} href={it.href} onClick={() => setMobile(false)} className="block text-sm py-1.5 text-slate-600 dark:text-slate-400">
                     {it.label}
                   </Link>
                 ))}

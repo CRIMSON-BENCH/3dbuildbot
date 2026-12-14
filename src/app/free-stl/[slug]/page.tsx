@@ -71,7 +71,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             )}
           </div>
 
-          <div data-commerce="true" className="rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/30 p-5">
+          <div className="rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/30 p-5">
             <div className="text-xs font-mono uppercase tracking-widest text-brand-700 dark:text-brand-300 mb-2">Don't have a printer?</div>
             <h2 className="text-2xl font-semibold">~${(priceCents / 100).toFixed(2)}</h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Estimated price, ships in 3-6 days.</p>
@@ -81,7 +81,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </div>
         </div>
 
-        <div data-commerce="true"><InlineQuoteCta label={`Order the ${p.name.toLowerCase()} — ships in 3-6 days`} /></div>
+        <InlineQuoteCta label={`Order the ${p.name.toLowerCase()} — ships in 3-6 days`} />
 
         {related.length > 0 && (
           <section className="mt-10">
