@@ -24,9 +24,18 @@ const config: CapacitorConfig = {
       "*.cal.com",
     ],
   },
+  // Overlay model: the WebView goes edge-to-edge and the web owns the safe-area
+  // insets via env(safe-area-inset-*) (see globals.css + viewport-fit=cover in
+  // layout.tsx). Consistent across all Crimson Bench shells. Needs the
+  // @capacitor/status-bar plugin installed before `cap:sync`.
+  plugins: {
+    StatusBar: { overlaysWebView: true, style: "DARK", backgroundColor: "#00000000" },
+  },
   ios: {
-    contentInset: "always",
-    backgroundColor: "#020617", // slate-950 to match dark hero
+    // "never": the web content owns the insets, not the WebView — single source
+    // of truth with the StatusBar overlay above.
+    contentInset: "never",
+    backgroundColor: "#020617", // slate-950 to match dark hero; fills the safe areas (not white)
     limitsNavigationsToAppBoundDomains: false,
     scheme: "3DBuildBot",
     // Distinct marker on the iOS WebView UA. The web app detects it and runs the

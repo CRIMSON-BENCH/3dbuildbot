@@ -45,3 +45,27 @@ body {
 .companion-only { display: none; }
 .ios-companion .companion-only { display: block; }
 .ios-companion [data-commerce] { display: none !important; }
+
+/* ---------------------------------------------------------------------------
+   iOS/Android safe-area insets (native Capacitor shells, overlay StatusBar model)
+   The WebView is edge-to-edge (ios.contentInset "never" + StatusBar
+   overlaysWebView + viewport-fit=cover), so the web reserves the status bar /
+   Dynamic Island, home indicator, and landscape notch. env() resolves to 0 on
+   the normal web, so these rules are no-ops there.
+--------------------------------------------------------------------------- */
+:root {
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  --sar: env(safe-area-inset-right);
+}
+/* Use dynamic viewport height so the URL-less WebView doesn't clip content. */
+html, body { min-height: 100dvh; }
+/* Sticky top nav: push its content below the status bar / Dynamic Island. */
+[data-app-shell-header] { padding-top: var(--sat); }
+/* Respect the notch in landscape on the main scroll region. */
+#main-content { padding-left: var(--sal); padding-right: var(--sar); }
+/* Bottom-pinned / floating UI (chat FAB, cookie banner, scroll-to-top): lift it
+   clear of the home indicator. margin-bottom shifts a bottom-anchored fixed
+   element up by the inset without overriding its own `bottom` offset. */
+[data-floating-bottom] { margin-bottom: var(--sab); }

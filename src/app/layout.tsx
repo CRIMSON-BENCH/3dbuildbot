@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -31,6 +31,15 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: "https://www.3dbuildbot.com" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
+};
+
+// viewport-fit=cover lets env(safe-area-inset-*) resolve to real values inside
+// the edge-to-edge Capacitor WebView (status bar / Dynamic Island / home
+// indicator), so the safe-area CSS in globals.css can reserve them.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 const themeScript = `

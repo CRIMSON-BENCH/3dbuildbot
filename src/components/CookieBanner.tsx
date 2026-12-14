@@ -19,7 +19,7 @@ export function CookieBanner() {
   }
   if (!visible) return null;
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:left-auto sm:right-4 sm:max-w-md z-50 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-4">
+    <div data-floating-bottom className="fixed bottom-4 inset-x-4 sm:left-auto sm:right-4 sm:max-w-md z-50 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-4">
       <div className="text-xs font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-1">Cookies</div>
       <p className="text-sm text-slate-700 dark:text-slate-300">We use essential cookies to run the site + optional analytics cookies to see which pages help engineers. Choose what's on.</p>
       <div className="mt-3 flex gap-2">

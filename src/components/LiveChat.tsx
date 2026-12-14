@@ -34,14 +34,14 @@ export function LiveChat() {
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="fixed bottom-4 right-4 z-40 shadow-xl shadow-brand-600/30 bg-brand-600 hover:bg-brand-700 text-white rounded-full h-14 w-14 flex items-center justify-center" aria-label="Open chat">
+      <button onClick={() => setOpen(true)} data-floating-bottom className="fixed bottom-4 right-4 z-40 shadow-xl shadow-brand-600/30 bg-brand-600 hover:bg-brand-700 text-white rounded-full h-14 w-14 flex items-center justify-center" aria-label="Open chat">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col h-[500px] max-h-[calc(100vh-6rem)]">
+    <div data-floating-bottom className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col h-[500px] max-h-[calc(100vh-6rem)]">
       <div className="flex items-center justify-between p-3 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="text-sm font-semibold">3DBuildBot Chat</div>
