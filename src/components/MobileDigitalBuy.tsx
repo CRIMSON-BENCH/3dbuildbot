@@ -9,12 +9,17 @@
 // quote → order flow keep using Stripe and are unaffected; web/Android buy a
 // license directly with Stripe.
 //
-// The token-pack store (the <MobileTokenStore appId="3db" …/> from
-// `@crimson-bench/core/mobile-iap`, PolySim PR #24 pattern) is wired in the
-// follow-up commit — that import needs @crimson-bench/core ^0.4.0, which can't
-// be installed in this session (no registry token), so it is build-verified on
-// Vercel. Everything else here (the token-spend unlock) builds locally.
+// Token packs are bought with the shared <MobileTokenStore appId="3db" …/> from
+// `@crimson-bench/core/mobile-iap` (native CbStoreKit bridge under mobile/ios/),
+// the PolySim PR #24 pattern. That import needs @crimson-bench/core ^0.4.0,
+// which can't be installed in this session (no registry token), so this file is
+// build-verified on Vercel; the token-spend unlock below builds locally.
 import { useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { MobileTokenStore, productIdsForApp } from "@crimson-bench/core/mobile-iap";
+
+// 3db's fixed token-pack product ids, from the shared IAP config (not hardcoded).
+const TOKEN_PACK_IDS = productIdsForApp("3db").filter((id) => id.includes(".tokens."));
 
 export interface MobileLicense {
   id: string;
@@ -35,6 +40,7 @@ export function MobileDigitalBuy({
   tokenBalance: number | null;
   onUnlocked: () => void;
 }) {
+  const { getToken } = useAuth();
   const lic = licenses[0];
   const cost = lic?.tokenCost ?? 0;
   const [busy, setBusy] = useState(false);
@@ -94,8 +100,15 @@ export function MobileDigitalBuy({
       {!enough && (
         <div className="mt-3 rounded-lg border border-slate-200 dark:border-slate-700 p-3">
           <div className="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Add tokens</div>
-          {/* Follow-up commit swaps this for <MobileTokenStore appId="3db" …/> (Apple IAP packs). */}
-          <p className="text-xs text-slate-500 dark:text-slate-400">Buy a token pack in the App Store, then unlock instantly.</p>
+          <MobileTokenStore
+            appId="3db"
+            getToken={getToken}
+            productIds={TOKEN_PACK_IDS}
+            fallback={<p className="text-xs text-slate-500 dark:text-slate-400">Open the 3DBuildBot app to buy a token pack, then unlock instantly.</p>}
+            // A completed App Store purchase credits the wallet; refresh so the
+            // new balance enables the unlock button.
+            onCredited={() => window.location.reload()}
+          />
         </div>
       )}
 
