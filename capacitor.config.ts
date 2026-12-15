@@ -30,6 +30,12 @@ const config: CapacitorConfig = {
   // @capacitor/status-bar plugin installed before `cap:sync`.
   plugins: {
     StatusBar: { overlaysWebView: true, style: "DARK", backgroundColor: "#00000000" },
+    // Keep the native splash up until the web hands off (MobileSplashGate hides
+    // it once the first frame has painted) — removes the launch white-flash.
+    SplashScreen: { launchAutoHide: false, backgroundColor: "#020617" },
+    // Show the system banner for notifications that arrive while the app is
+    // foregrounded; `onReceived` also fires so the app can render its own toast.
+    PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
   },
   ios: {
     // "never": the web content owns the insets, not the WebView — single source

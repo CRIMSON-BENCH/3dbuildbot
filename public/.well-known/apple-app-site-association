@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "JU96628V6R.com.threedbuildbot.app",
+        "appIDs": ["JU96628V6R.com.threedbuildbot.app"],
+        "components": [{ "/": "*" }],
+        "paths": ["*"]
+      }
+    ]
+  }
+}

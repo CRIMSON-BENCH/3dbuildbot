@@ -8,6 +8,8 @@ import { JsonLdOrg } from "@/components/JsonLdOrg";
 import { AnalyticsGated } from "@/components/AnalyticsGated";
 import { SkipToContent } from "@/components/SkipToContent";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { MobileShell } from "@/components/MobileShell";
+import { PushBootstrap } from "@/components/PushBootstrap";
 import { ClerkProvider } from "@clerk/nextjs";
 
 const clerkConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -81,14 +83,18 @@ function Shell({ children }: { children: React.ReactNode }) {
         <JsonLdOrg />
       </head>
       <body>
-        <SkipToContent />
-        <Nav />
-        <main id="main-content" className="min-h-[calc(100vh-4rem)]">{children}</main>
-        <Footer />
-        <LiveChat />
-        <CookieBanner />
-        <ScrollToTop />
-        <AnalyticsGated />
+        <MobileShell>
+          <SkipToContent />
+          <Nav />
+          <main id="main-content" className="min-h-[calc(100vh-4rem)]">{children}</main>
+          <Footer />
+          <LiveChat />
+          <CookieBanner />
+          <ScrollToTop />
+          <AnalyticsGated />
+          {/* Native push + deep links — only with Clerk (getToken); inert on web. */}
+          {clerkConfigured && <PushBootstrap />}
+        </MobileShell>
       </body>
     </html>
   );

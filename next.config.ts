@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers: securityHeaders },
       // API responses shouldn't be cached by intermediaries
       { source: "/api/(.*)", headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }] },
+      // Apple Universal Links fetch the AASA and expect application/json, no redirect.
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
     ];
   },
   async redirects() {
