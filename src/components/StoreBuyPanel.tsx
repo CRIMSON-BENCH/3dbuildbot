@@ -3,10 +3,15 @@
 // /api/store/[slug]/access, then shows either a license picker + Buy, or a gated Download that
 // resolves to a short-lived signed URL.
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { acknowledgementText } from "@crimson-bench/core/legal";
+import { useIsIOSCompanion } from "@/lib/useIsIOSCompanion";
 
-interface License { id: string; name: string; priceUsdCents: number; terms: string }
-interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[] }
+// Digital license purchases use Apple IAP on iOS (Guideline 3.1.1). Client-only.
+const MobileDigitalBuy = dynamic(() => import("./MobileDigitalBuy").then((m) => m.MobileDigitalBuy), { ssr: false });
+
+interface License { id: string; name: string; priceUsdCents: number; terms: string; tokenCost: number }
+interface Access { ok: boolean; signedIn: boolean; entitled: boolean; licenses: License[]; tokenBalance: number | null }
 
 // Per-purchase clickwrap copy (operative, from the shared legal layer).
 const ACK = acknowledgementText({ appName: "3DBuildBot", context: "purchase" });
@@ -19,6 +24,7 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
   const [agreed, setAgreed] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [printQuote, setPrintQuote] = useState<{ total: string; lead: string; creator: string | null } | null>(null);
+  const isIOS = useIsIOSCompanion();
 
   useEffect(() => {
     fetch(`/api/store/${slug}/access`)
@@ -81,28 +87,36 @@ export function StoreBuyPanel({ slug }: { slug: string }) {
 
   return (
     <div className={shell}>
-      <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">${(lic.priceUsdCents / 100).toFixed(2)}</div>
-      <div className="mt-3 space-y-2">
-        {access.licenses.map((l) => (
-          <label key={l.id} className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${licenseId === l.id ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/20" : "border-slate-200 dark:border-slate-700"}`}>
-            <input type="radio" name="license" value={l.id} checked={licenseId === l.id} onChange={() => setLicenseId(l.id)} className="mt-0.5" />
-            <span>
-              <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{l.name} — ${(l.priceUsdCents / 100).toFixed(2)}</span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">{l.terms}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      {access.signedIn && (
-        <label className="mt-4 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" />
-          <span>{ACK} <a href="/terms" className="underline">Terms</a> · <a href="/refunds" className="underline">Refund Policy</a></span>
-        </label>
+      {isIOS ? (
+        // iOS: digital downloads are a digital good → Apple IAP (token packs),
+        // not Stripe. Unlock a license by spending wallet tokens.
+        <MobileDigitalBuy slug={slug} licenses={access.licenses} tokenBalance={access.tokenBalance} onUnlocked={() => window.location.reload()} />
+      ) : (
+        <>
+          <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">${(lic.priceUsdCents / 100).toFixed(2)}</div>
+          <div className="mt-3 space-y-2">
+            {access.licenses.map((l) => (
+              <label key={l.id} className={`flex items-start gap-2 rounded-lg border p-2.5 cursor-pointer ${licenseId === l.id ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/20" : "border-slate-200 dark:border-slate-700"}`}>
+                <input type="radio" name="license" value={l.id} checked={licenseId === l.id} onChange={() => setLicenseId(l.id)} className="mt-0.5" />
+                <span>
+                  <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{l.name} — ${(l.priceUsdCents / 100).toFixed(2)}</span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">{l.terms}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {access.signedIn && (
+            <label className="mt-4 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5" />
+              <span>{ACK} <a href="/terms" className="underline">Terms</a> · <a href="/refunds" className="underline">Refund Policy</a></span>
+            </label>
+          )}
+          <button onClick={buy} disabled={busy || (access.signedIn && !agreed)} className={`mt-3 ${primary}`}>
+            {busy ? "…" : access.signedIn ? "Buy & download" : "Sign in to buy"}
+          </button>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Instant digital download. Files are served over a secure, expiring link after purchase.</p>
+        </>
       )}
-      <button onClick={buy} disabled={busy || (access.signedIn && !agreed)} className={`mt-3 ${primary}`}>
-        {busy ? "…" : access.signedIn ? "Buy & download" : "Sign in to buy"}
-      </button>
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Instant digital download. Files are served over a secure, expiring link after purchase.</p>
 
       <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
         <div className="text-xs text-slate-500 dark:text-slate-400 mb-2">Don&apos;t have a printer?</div>

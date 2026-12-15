@@ -2,14 +2,14 @@
 // When CLERK_SECRET_KEY is missing (e.g. local dev pre-setup), this is a no-op
 // and the app falls back to the legacy bcrypt/JWT flow at /login and /signup.
 //
-// It also enforces the iOS free-companion gate: when the request carries the
-// Capacitor iOS WebView UA marker, commerce routes are blocked (pages redirect
-// to /companion, APIs return 403) so no pricing / quote-pay / purchase surface
-// is reachable, per App Store Review Guideline 3.1.1. Android and the normal
-// web are never gated.
+// It also backstops the iOS digital-goods payment rule: under the Capacitor iOS
+// WebView UA, the Stripe DIGITAL-license checkout APIs return 403 (those sales
+// must use Apple IAP per Guideline 3.1.1). PHYSICAL commerce — the instant
+// quote → order flow, print-on-demand — runs the normal Stripe flow on iOS and
+// is never gated. Android and the normal web are never gated.
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
-import { isIOSCompanionUA, matchesCommercePage, matchesCommerceApi } from "@/lib/companion";
+import { isIOSCompanionUA, matchesDigitalCheckoutApi } from "@/lib/companion";
 
 const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
@@ -20,37 +20,30 @@ const isProtectedRoute = createRouteMatcher([
 
 const clerkConfigured = !!process.env.CLERK_SECRET_KEY;
 
-// Returns a response when the iOS companion must be blocked from a commerce
-// route, otherwise null so the request proceeds.
-function iosCompanionGate(req: NextRequest): NextResponse | null {
+// Returns a 403 when the iOS app hits a digital-goods Stripe checkout endpoint
+// (must be IAP), otherwise null so the request proceeds.
+function iosDigitalGate(req: NextRequest): NextResponse | null {
   if (!isIOSCompanionUA(req.headers.get("user-agent"))) return null;
-  const path = req.nextUrl.pathname;
-  if (matchesCommerceApi(path)) {
+  if (matchesDigitalCheckoutApi(req.nextUrl.pathname)) {
     return NextResponse.json(
-      { error: "not_available_in_app", message: "Pricing and ordering are available on 3dbuildbot.com." },
+      { error: "use_in_app_purchase", message: "Digital downloads are purchased in-app via the App Store." },
       { status: 403 },
     );
-  }
-  if (matchesCommercePage(path)) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/companion";
-    url.search = "";
-    return NextResponse.redirect(url);
   }
   return null;
 }
 
 export default clerkConfigured
   ? clerkMiddleware(async (auth, req) => {
-      const blocked = iosCompanionGate(req);
+      const blocked = iosDigitalGate(req);
       if (blocked) return blocked;
       if (isProtectedRoute(req)) {
         await auth.protect();
       }
     })
   : function noopMiddleware(req: NextRequest) {
-      // Clerk not configured — pass through, but the companion gate still runs.
-      return iosCompanionGate(req) ?? NextResponse.next();
+      // Clerk not configured — pass through, but the iOS digital gate still runs.
+      return iosDigitalGate(req) ?? NextResponse.next();
     };
 
 export const config = {

@@ -33,20 +33,13 @@ body {
 .prose-brand code { @apply px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-sm font-mono; }
 
 /* ---------------------------------------------------------------------------
-   iOS free-companion build (App Store Guideline 3.1.1)
-   `.ios-companion` is added to <html> pre-paint when the Capacitor iOS WebView
-   UA marker is present (see layout.tsx + src/lib/companion.ts). It removes all
-   pricing / quote-pay / purchase UI so the iOS app reads as a viewer/companion.
-   Android (`.android-app`) and the normal web are untouched — no rules target
-   them, so they keep the full commerce experience.
-   - [data-commerce]  → commerce UI, hidden inside the companion build.
-   - .companion-only  → a viewer-friendly notice, shown only in the companion.
---------------------------------------------------------------------------- */
-.companion-only { display: none; }
-.ios-companion .companion-only { display: block; }
-.ios-companion [data-commerce] { display: none !important; }
+   Native-app detection: `.ios-companion` / `.android-app` are added to <html>
+   pre-paint from the Capacitor WebView UA (see layout.tsx + src/lib/companion.ts).
+   They carry no CSS rules — the iOS digital-goods payment split (Apple IAP for
+   STL downloads) is handled in React (StoreBuyPanel + useIsIOSCompanion), and
+   physical Stripe commerce is identical on iOS, Android, and web. The classes
+   remain for runtime (JS) detection.
 
-/* ---------------------------------------------------------------------------
    iOS/Android safe-area insets (native Capacitor shells, overlay StatusBar model)
    The WebView is edge-to-edge (ios.contentInset "never" + StatusBar
    overlaysWebView + viewport-fit=cover), so the web reserves the status bar /
