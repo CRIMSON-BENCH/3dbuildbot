@@ -15,17 +15,17 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       // Clerk needs script access from its custom domain + telemetry + Cloudflare Turnstile (CAPTCHA)
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://vercel.live https://js.stripe.com https://clerk.3dbuildbot.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
-      "style-src 'self' 'unsafe-inline' https://clerk.3dbuildbot.com https://*.clerk.accounts.dev https://*.clerk.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://vercel.live https://js.stripe.com https://clerk.3dbuildbot.com https://clerk.crimsonbench.com https://accounts.crimsonbench.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://clerk.3dbuildbot.com https://clerk.crimsonbench.com https://accounts.crimsonbench.com https://*.clerk.accounts.dev https://*.clerk.com",
       "img-src 'self' data: blob: https:",
-      "font-src 'self' data: https://clerk.3dbuildbot.com https://*.clerk.com",
+      "font-src 'self' data: https://clerk.3dbuildbot.com https://clerk.crimsonbench.com https://*.clerk.com",
       // Product AI (Claude) runs server-side, so no AI endpoint needs browser connect-src access.
-      "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com https://api.stripe.com wss://vercel.live https://clerk.3dbuildbot.com https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services",
-      "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://clerk.3dbuildbot.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
+      "connect-src 'self' https://va.vercel-scripts.com https://vitals.vercel-insights.com https://api.stripe.com wss://vercel.live https://clerk.3dbuildbot.com https://clerk.crimsonbench.com https://accounts.crimsonbench.com https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services",
+      "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://clerk.3dbuildbot.com https://clerk.crimsonbench.com https://accounts.crimsonbench.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://clerk.3dbuildbot.com",
+      "form-action 'self' https://clerk.3dbuildbot.com https://clerk.crimsonbench.com",
       "frame-ancestors 'self'",
       "upgrade-insecure-requests",
     ].join("; "),
