@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ApiKeysPage() {
   const u = (await getCurrentUser())!;
-  const keys = await db.apiKeys.listByTeam(u.teamId);
+  const keys = u.teamId ? await db.apiKeys.listByTeam(u.teamId) : [];
   return (
     <div className="space-y-6">
       <div>
