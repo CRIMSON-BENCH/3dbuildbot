@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { ThemeToggle } from "./ThemeToggle";
 import { useHaptics } from "@crimson-bench/core/mobile-ui";
@@ -78,6 +78,11 @@ export function Nav() {
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const haptics = useHaptics(); // native light tap on the primary CTA (no-op on web)
+  // Clerk's <SignedIn>/<SignedOut> must not evaluate during static prerender — in @clerk/nextjs
+  // Core 3 they throw once a real key makes Clerk initialize at build time. Gate them behind a
+  // client mount so prerender/SSR emits the plain fallback link and the real controls render client-side.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   return (
     <header data-app-shell-header className="sticky top-0 z-50 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
@@ -113,7 +118,7 @@ export function Nav() {
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" /></svg>
           </Link>
           <ThemeToggle />
-          {CLERK_CONFIGURED ? (
+          {CLERK_CONFIGURED && mounted ? (
             <>
               <SignedOut>
                 <Link href="/sign-in" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
@@ -147,7 +152,7 @@ export function Nav() {
               </div>
             </details>
           ))}
-          {CLERK_CONFIGURED ? (
+          {CLERK_CONFIGURED && mounted ? (
             <>
               <SignedOut>
                 <Link href="/sign-in" onClick={() => setMobile(false)} className="block text-sm py-2">Sign in</Link>
