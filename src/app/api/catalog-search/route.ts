@@ -7,6 +7,7 @@ import { z } from "zod";
 import { guard } from "@/lib/abuse-guard";
 import { getAuthedUserId, runMeteredOrPreview } from "@/lib/ai";
 import { searchCatalogProducts, minPriceCents, type CatalogFacets } from "@/lib/catalog";
+import { catalogPrintability } from "@/lib/printability";
 
 const schema = z.object({
   q: z.string().max(300).optional(),
@@ -15,7 +16,8 @@ const schema = z.object({
   maxPriceCents: z.number().int().nonnegative().max(10_000_00).optional(),
   freeOnly: z.boolean().optional(),
   creatorOnly: z.boolean().optional(),
-  sort: z.enum(["relevance", "name", "price-asc", "price-desc"]).optional(),
+  guaranteedOnly: z.boolean().optional(),
+  sort: z.enum(["relevance", "name", "price-asc", "price-desc", "printability"]).optional(),
   limit: z.number().int().min(1).max(96).optional(),
   offset: z.number().int().min(0).optional(),
   ai: z.boolean().optional(),
@@ -38,7 +40,8 @@ export async function POST(req: Request) {
     const b = schema.parse(await req.json());
     let facets: CatalogFacets = {
       q: b.q, family: b.family, license: b.license, maxPriceCents: b.maxPriceCents,
-      freeOnly: b.freeOnly, creatorOnly: b.creatorOnly, sort: b.sort, limit: b.limit, offset: b.offset,
+      freeOnly: b.freeOnly, creatorOnly: b.creatorOnly, guaranteedOnly: b.guaranteedOnly,
+      sort: b.sort, limit: b.limit, offset: b.offset,
     };
     let aiUsed = false;
     let aiPreview = false;
@@ -78,6 +81,7 @@ export async function POST(req: Request) {
       slug: p.slug, name: p.name, tagline: p.tagline, family: p.family,
       fromCents: minPriceCents(p), previewShape: p.previewShape ?? "bracket",
       creator: p.creator?.handle ?? null, model: p.model ?? null,
+      printability: catalogPrintability(p.model),
     }));
     return NextResponse.json({ ok: true, products: slim, total, ai: aiUsed, aiPreview });
   } catch (e) {

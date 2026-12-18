@@ -9,6 +9,7 @@ import { authApiKey, type ApiContext } from "@/lib/api-auth";
 import { quote as computeQuote } from "@/lib/quote-engine";
 import { optimizeQuote } from "@/lib/quote-optimizer";
 import { listCatalogProducts, catalogProductId } from "@/lib/catalog";
+import { catalogPrintability } from "@/lib/printability";
 import { previewSpec, renderSpecToStl } from "@/lib/text-to-3d";
 import { analyzeDfm } from "@/lib/product-ai";
 import { createCheckoutSession } from "@/lib/stripe";
@@ -50,7 +51,7 @@ const TOOLS = [
   },
   {
     name: "search_catalog",
-    description: "Search 3DBuildBot's design catalog (print-ready, licensed design packs).",
+    description: "Search 3DBuildBot's design catalog (print-ready, licensed design packs). Each result includes an up-front printSuccess score (0–100) and a `guaranteed` flag (true = Print-Guaranteed: prints to spec or we reprint free). Rank by printSuccess when a human wants a safe print.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 50 } } },
   },
   {
@@ -180,7 +181,10 @@ async function runTool(name: string, args: Record<string, unknown>, ctx: ApiCont
   if (name === "search_catalog") {
     const limit = Math.min(50, Math.max(1, Number(args.limit) || 10));
     const products = await listCatalogProducts({ limit });
-    return JSON.stringify(products.map((p) => ({ id: catalogProductId(p), slug: p.slug, name: p.name, tagline: p.tagline, url: `https://www.3dbuildbot.com/store/${p.slug}` })));
+    return JSON.stringify(products.map((p) => {
+      const pr = catalogPrintability(p.model);
+      return { id: catalogProductId(p), slug: p.slug, name: p.name, tagline: p.tagline, printSuccess: pr?.score ?? null, guaranteed: pr?.guaranteed ?? false, url: `https://www.3dbuildbot.com/store/${p.slug}` };
+    }));
   }
   if (name === "generate_3d") {
     const prompt = String(args.prompt ?? "");

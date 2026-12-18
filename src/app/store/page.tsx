@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container, Section } from "@/components/Card";
 import { searchCatalogProducts, catalogFamilies, minPriceCents } from "@/lib/catalog";
+import { catalogPrintability } from "@/lib/printability";
 import { StoreBrowser, type SlimProduct } from "@/components/StoreBrowser";
 
 export const metadata: Metadata = {
@@ -10,8 +11,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.3dbuildbot.com/store" },
 };
 
-export default async function StoreIndex() {
-  const { products } = await searchCatalogProducts({ limit: 48, sort: "name" });
+export default async function StoreIndex({ searchParams }: { searchParams: Promise<{ guaranteed?: string }> }) {
+  const { guaranteed } = await searchParams;
+  const guaranteedOnly = guaranteed === "1" || guaranteed === "true";
+  const { products } = await searchCatalogProducts({ limit: 48, sort: "printability" });
   const initial: SlimProduct[] = products.map((p) => ({
     slug: p.slug,
     name: p.name,
@@ -21,6 +24,7 @@ export default async function StoreIndex() {
     previewShape: p.previewShape ?? "bracket",
     creator: p.creator?.handle ?? null,
     model: p.model ?? null,
+    printability: catalogPrintability(p.model),
   }));
 
   return (
@@ -33,7 +37,7 @@ export default async function StoreIndex() {
             Commercially-licensed, engineer-grade designs. Search in plain language, filter by family, license and price, then buy the files for instant download — or print &amp; ship the finished part in one click.
           </p>
         </div>
-        <StoreBrowser initial={initial} families={catalogFamilies()} />
+        <StoreBrowser initial={initial} families={catalogFamilies()} initialGuaranteed={guaranteedOnly} />
       </Container>
     </Section>
   );

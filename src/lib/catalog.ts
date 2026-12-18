@@ -4,6 +4,7 @@
 // paywall, and signed-download gate are provable. The Product session wires getCatalogProduct() to
 // Supabase and keeps this shape.
 import { catalogId } from "@crimson-bench/core/stripe";
+import { catalogPrintability } from "@/lib/printability";
 
 export type LicenseId = "personal" | "commercial";
 
@@ -247,7 +248,9 @@ export interface CatalogFacets {
   maxPriceCents?: number;
   freeOnly?: boolean;
   creatorOnly?: boolean;
-  sort?: "relevance" | "name" | "price-asc" | "price-desc";
+  /** Only designs that ship Print-Guaranteed (print-success ≥ 85%). */
+  guaranteedOnly?: boolean;
+  sort?: "relevance" | "name" | "price-asc" | "price-desc" | "printability";
   limit?: number;
   offset?: number;
 }
@@ -264,6 +267,7 @@ function matchesFacets(p: CatalogProduct, f: CatalogFacets): boolean {
   if (f.family && p.family !== f.family) return false;
   if (f.license && !p.licenses.some((l) => l.id === f.license)) return false;
   if (f.creatorOnly && !p.creator) return false;
+  if (f.guaranteedOnly && !catalogPrintability(p.model)?.guaranteed) return false;
   if (f.freeOnly && !p.licenses.some((l) => l.priceUsdCents === 0)) return false;
   if (f.maxPriceCents != null && minPriceCents(p) > f.maxPriceCents) return false;
   if (f.q && f.q.trim()) {
@@ -279,6 +283,7 @@ function sortProducts(list: CatalogProduct[], sort: CatalogFacets["sort"]): Cata
   if (sort === "name") s.sort((a, b) => a.name.localeCompare(b.name));
   else if (sort === "price-asc") s.sort((a, b) => minPriceCents(a) - minPriceCents(b));
   else if (sort === "price-desc") s.sort((a, b) => minPriceCents(b) - minPriceCents(a));
+  else if (sort === "printability") s.sort((a, b) => (catalogPrintability(b.model)?.score ?? -1) - (catalogPrintability(a.model)?.score ?? -1));
   return s;
 }
 

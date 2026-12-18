@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { authApiKey } from "@/lib/api-auth";
 import { listCatalogProducts, catalogProductId } from "@/lib/catalog";
+import { catalogPrintability } from "@/lib/printability";
 
 export async function GET(req: Request) {
   const ctx = await authApiKey(req);
@@ -14,15 +15,20 @@ export async function GET(req: Request) {
 
   return NextResponse.json(
     {
-      data: products.map((p) => ({
-        id: catalogProductId(p),
-        slug: p.slug,
-        name: p.name,
-        family: p.family,
-        tagline: p.tagline,
-        licenses: p.licenses.map((l) => ({ id: l.id, name: l.name, price_cents: l.priceUsdCents })),
-        url: `https://www.3dbuildbot.com/store/${p.slug}`,
-      })),
+      data: products.map((p) => {
+        const pr = catalogPrintability(p.model);
+        return {
+          id: catalogProductId(p),
+          slug: p.slug,
+          name: p.name,
+          family: p.family,
+          tagline: p.tagline,
+          print_success: pr?.score ?? null,
+          print_guaranteed: pr?.guaranteed ?? false,
+          licenses: p.licenses.map((l) => ({ id: l.id, name: l.name, price_cents: l.priceUsdCents })),
+          url: `https://www.3dbuildbot.com/store/${p.slug}`,
+        };
+      }),
       limit,
       offset,
     },

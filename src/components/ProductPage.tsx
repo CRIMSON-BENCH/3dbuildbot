@@ -8,9 +8,12 @@ import { PartViewer } from "@/components/PartViewer";
 import { productLd, faqLd, breadcrumbLd, jsonLdString } from "@crimson-bench/core/seo";
 import type { CatalogProduct } from "@/lib/catalog";
 import { defaultLicense } from "@/lib/catalog";
+import { catalogPrintability, GUARANTEE_MIN_SCORE } from "@/lib/printability";
+import { PrintabilityBadge } from "@/components/PrintabilityBadge";
 
 export function ProductPage({ product, panel, related = [] }: { product: CatalogProduct; panel: ReactNode; related?: CatalogProduct[] }) {
   const price = (defaultLicense(product).priceUsdCents / 100).toFixed(2);
+  const printability = catalogPrintability(product.model);
   const url = `https://www.3dbuildbot.com/store/${product.slug}`;
   const ld = [
     productLd({ name: product.name, description: product.tagline, url, priceUsd: price, sku: product.slug, brand: "3DBuildBot" }),
@@ -44,6 +47,7 @@ export function ProductPage({ product, panel, related = [] }: { product: Catalog
               )}
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{product.name}</h1>
               <p className="mt-2 text-lg text-slate-600 dark:text-slate-400">{product.tagline}</p>
+              {printability && <div className="mt-3"><PrintabilityBadge printability={printability} size="md" /></div>}
             </div>
 
             <PartViewer shape={product.previewShape ?? "bracket"} />
@@ -60,6 +64,23 @@ export function ProductPage({ product, panel, related = [] }: { product: Catalog
                   <Stat label="Volume" value={String(product.model.volumeCm3)} unit="cm³" />
                   {product.model.triangleCount != null && <Stat label="Triangles" value={product.model.triangleCount.toLocaleString()} unit="" />}
                 </div>
+              </div>
+            )}
+
+            {printability && (
+              <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/30 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Printability</h2>
+                  <PrintabilityBadge printability={printability} size="md" />
+                </div>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {printability.guaranteed ? (
+                    <>This design scores <strong>{printability.score}%</strong> print-success on our deterministic DFM engine at the print-on-demand default (FDM, PLA) — so it ships <strong>Print-Guaranteed</strong>: order it printed and it prints to the quoted geometry, material and tolerance, or we reprint it free.</>
+                  ) : (
+                    <>This design scores <strong>{printability.score}%</strong> print-success at the print-on-demand default (FDM, PLA). Print-Guaranteed coverage kicks in at {GUARANTEE_MIN_SCORE}%+ — upload your own settings or pick a different process on the quote step to see the score move.</>
+                  )}{" "}
+                  <Link href="/print-guaranteed" className="text-brand-600 dark:text-brand-400 font-medium hover:underline">How the guarantee works →</Link>
+                </p>
               </div>
             )}
 
