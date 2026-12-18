@@ -42,6 +42,30 @@ export function GET() {
           responses: { "200": { description: "Quote" }, "401": { description: "Unauthorized" }, "429": { description: "Rate limited" } },
         },
       },
+      "/quote/optimize": {
+        post: {
+          summary: "Price a part across every process × material and rank cheapest / fastest / best value",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["part", "quantity"],
+                  properties: {
+                    part: { type: "object", properties: { name: { type: "string" }, volumeCm3: { type: "number" }, bboxMm: { type: "object" }, triangleCount: { type: "number" } } },
+                    quantity: { type: "integer", minimum: 1 },
+                    finish: { type: "string" },
+                    expedite: { type: "string", enum: ["standard", "economy", "rush2", "rush1", "weekend"] },
+                    itarOnly: { type: "boolean" },
+                  },
+                },
+              },
+            },
+          },
+          responses: { "200": { description: "Ranked options + cheapest/fastest/best-value picks" }, "401": { description: "Unauthorized" }, "429": { description: "Rate limited" } },
+        },
+      },
       "/catalog": {
         get: {
           summary: "List catalog products",

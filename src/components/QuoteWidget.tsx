@@ -7,6 +7,8 @@ import { parseCad, type ParsedCad } from "@/lib/cad-parse";
 import { MATERIALS } from "@/data/materials";
 import { UpsellNudges } from "./UpsellNudges";
 import { AiDisclaimer } from "./AiDisclaimer";
+import { CostDownAdvisor } from "./CostDownAdvisor";
+import type { CostLever } from "@/lib/quote-optimizer";
 
 // All 5 processes quote instantly from the deterministic engine (quote-engine.ts
 // prices FDM/SLA/SLS/MJF/CNC with real per-process setup + machine-time + material).
@@ -141,6 +143,16 @@ export function QuoteWidget() {
     if (parsed && material) runQuote(parsed, process, material, finish, expedite, qty);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [process, material, finish, expedite, qty]);
+
+  // One-click apply for a cost-down lever: set every changed field together so the
+  // material-reset effect sees the new (process, material) pair and doesn't override it.
+  function applyLever(apply: CostLever["apply"]) {
+    if (apply.processSlug) setProcess(apply.processSlug);
+    if (apply.materialSlug) setMaterial(apply.materialSlug);
+    if (apply.finish) setFinish(apply.finish);
+    if (apply.expedite) setExpedite(apply.expedite);
+    if (apply.quantity) setQty(apply.quantity);
+  }
 
   const proc = processes.find((p) => p.key === process)!;
   const selFinish = finishes.find((f) => f.key === finish);
@@ -345,7 +357,17 @@ export function QuoteWidget() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 text-[10px] text-slate-500 dark:text-slate-500 font-mono">Price locked for 30 days · Free re-quote on any rev</div>
+                  {parsed?.isReal && (
+                    <CostDownAdvisor
+                      input={{ volumeCm3: parsed.volumeCm3, bboxMm: parsed.bboxMm, triangleCount: parsed.triangleCount, processSlug: process, materialSlug: material, finish, expedite, quantity: qty }}
+                      onApply={applyLever}
+                      className="mt-3"
+                    />
+                  )}
+
+                  <div className="mt-3 text-[10px] text-slate-500 dark:text-slate-500 font-mono">
+                    Price locked for 30 days · Free re-quote on any rev · <Link href="/quote/optimize" className="underline hover:text-brand-600 dark:hover:text-brand-400">Compare all 5 processes →</Link>
+                  </div>
                 </div>
               )}
             </div>

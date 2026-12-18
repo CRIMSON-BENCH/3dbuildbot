@@ -599,6 +599,38 @@ const dbFile = {
       return (await load()).apiUsage.filter((e) => e.teamId === teamId && e.at >= since);
     },
   },
+  account: {
+    // Hard-delete every row tied to this account's team (App Store Guideline 5.1.1(v) + GDPR/CCPA
+    // erasure). Removes saved parts, quotes, orders, entitlements (team-scoped audit log), api keys,
+    // webhooks, invites, NDAs, reviews, refunds, tickets, api-usage, then the user + team records.
+    // Returns a per-table removed count. The Clerk identity itself is deleted by the caller.
+    async deleteAccount({ userId, teamId }: { userId: string; teamId: string }): Promise<Record<string, number>> {
+      const d = await load();
+      const removed: Record<string, number> = {};
+      const cut = <T>(arr: T[], keep: (x: T) => boolean, key: string): T[] => {
+        const before = arr.length;
+        const next = arr.filter(keep);
+        removed[key] = before - next.length;
+        return next;
+      };
+      d.parts = cut(d.parts, (x) => x.teamId !== teamId, "parts");
+      d.quotes = cut(d.quotes, (x) => x.teamId !== teamId, "quotes");
+      d.orders = cut(d.orders, (x) => x.teamId !== teamId, "orders");
+      d.apiKeys = cut(d.apiKeys, (x) => x.teamId !== teamId, "apiKeys");
+      d.webhooks = cut(d.webhooks, (x) => x.teamId !== teamId, "webhooks");
+      d.invites = cut(d.invites, (x) => x.teamId !== teamId, "invites");
+      d.ndas = cut(d.ndas, (x) => x.teamId !== teamId, "ndas");
+      d.reviews = cut(d.reviews, (x) => x.teamId !== teamId, "reviews");
+      d.refunds = cut(d.refunds, (x) => x.teamId !== teamId, "refunds");
+      d.tickets = cut(d.tickets, (x) => x.teamId !== teamId, "tickets");
+      d.apiUsage = cut(d.apiUsage, (x) => x.teamId !== teamId, "apiUsage");
+      d.audit = cut(d.audit, (x) => x.teamId !== teamId, "audit");
+      d.users = cut(d.users, (x) => x.id !== userId && x.teamId !== teamId, "users");
+      d.teams = cut(d.teams, (x) => x.id !== teamId, "teams");
+      await persist();
+      return removed;
+    },
+  },
 };
 
 // Runtime adapter switch — Postgres when any of the standard Postgres env vars is set,

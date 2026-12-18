@@ -119,10 +119,16 @@ export async function POST(req: Request) {
   if (evt.type === "user.deleted") {
     const existing = await db.users.findByEmail(primaryEmail.toLowerCase());
     if (existing) {
-      await db.audit.log({ teamId: existing.teamId, actorId: existing.id, action: "user.deleted.clerk", entity: "user", entityId: existing.id, detail: `clerk_id=${clerkUser.id}` });
-      // Note: we keep the user + team records for audit trail. Mark as inactive if you want hard delete.
+      // Backstop the in-app deletion route (/api/account/delete): if an identity is deleted from the
+      // Clerk side (dashboard or Backend API), hard-erase its data here too. Idempotent — the in-app
+      // flow already purges, so a repeat is a no-op (App Store Guideline 5.1.1(v)).
+      try {
+        await db.account.deleteAccount({ userId: existing.id, teamId: existing.teamId });
+      } catch (e) {
+        console.error("[clerk:user.deleted] purge failed", e);
+      }
     }
-    return NextResponse.json({ ok: true, action: "logged" });
+    return NextResponse.json({ ok: true, action: "deleted" });
   }
 
   return NextResponse.json({ ok: true, action: "ignored", type: evt.type });

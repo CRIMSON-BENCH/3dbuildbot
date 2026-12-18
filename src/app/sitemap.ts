@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/generative-manufacturing`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/itar-workspace`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/quote`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/quote/optimize`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/reviews`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/integrations`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/design-essentials`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },

@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { authApiKey, type ApiContext } from "@/lib/api-auth";
 import { quote as computeQuote } from "@/lib/quote-engine";
+import { optimizeQuote } from "@/lib/quote-optimizer";
 import { listCatalogProducts, catalogProductId } from "@/lib/catalog";
 import { previewSpec, renderSpecToStl } from "@/lib/text-to-3d";
 import { analyzeDfm } from "@/lib/product-ai";
@@ -31,6 +32,20 @@ const TOOLS = [
         quantity: { type: "integer", minimum: 1 },
       },
       required: ["volumeCm3", "bboxMm", "process", "material", "quantity"],
+    },
+  },
+  {
+    name: "optimize_quote",
+    description: "Price a part across EVERY process (FDM, SLS, SLA, MJF, 5-axis CNC) and every compatible material at once, then return the ranked options plus the cheapest, fastest and best-value picks (each with print-success odds). Use this to choose how to make a part before get_quote / create_order.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        volumeCm3: { type: "number", description: "Part volume in cm³" },
+        bboxMm: { type: "object", properties: { x: { type: "number" }, y: { type: "number" }, z: { type: "number" } }, required: ["x", "y", "z"] },
+        quantity: { type: "integer", minimum: 1 },
+        itarOnly: { type: "boolean", description: "Restrict to ITAR-eligible materials." },
+      },
+      required: ["volumeCm3", "bboxMm", "quantity"],
     },
   },
   {
@@ -140,6 +155,27 @@ async function runTool(name: string, args: Record<string, unknown>, ctx: ApiCont
       quantity: Math.max(1, Number(args.quantity) || 1),
     });
     return JSON.stringify(q);
+  }
+  if (name === "optimize_quote") {
+    const bbox = (args.bboxMm as { x: number; y: number; z: number }) ?? { x: 0, y: 0, z: 0 };
+    const r = optimizeQuote({
+      volumeCm3: Number(args.volumeCm3) || 0,
+      bboxMm: bbox,
+      quantity: Math.max(1, Number(args.quantity) || 1),
+      itarOnly: Boolean(args.itarOnly),
+    });
+    const shape = (o: NonNullable<typeof r.bestValue>) => ({
+      process: o.processSlug, material: o.materialSlug, itarEligible: o.itarEligible,
+      unitPriceCents: o.unitPriceCents, totalPriceCents: o.totalPriceCents,
+      leadTimeDays: o.leadTimeDays, printSuccess: o.successScore, valueScore: o.valueScore,
+    });
+    return JSON.stringify({
+      count: r.count,
+      bestValue: r.bestValue ? shape(r.bestValue) : null,
+      cheapest: r.cheapest ? shape(r.cheapest) : null,
+      fastest: r.fastest ? shape(r.fastest) : null,
+      options: r.options.slice(0, 15).map(shape),
+    });
   }
   if (name === "search_catalog") {
     const limit = Math.min(50, Math.max(1, Number(args.limit) || 10));
