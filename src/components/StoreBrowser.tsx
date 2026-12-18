@@ -5,33 +5,42 @@
 // automatically once the Supabase/Blob creds land, no code change. SSR-seeded for SEO.
 import { useState } from "react";
 import Link from "next/link";
+import { useHaptics } from "@crimson-bench/core/mobile-ui";
 import { PrintThisNow, type PrintModel } from "./PrintThisNow";
+import { PrintabilityBadge } from "./PrintabilityBadge";
+import type { Printability } from "@/lib/printability";
 
 export interface SlimProduct {
   slug: string; name: string; tagline: string; family: string;
   fromCents: number; previewShape: string; creator: string | null; model: PrintModel | null;
+  printability: Printability | null;
 }
 
 const SORTS = [
   { key: "relevance", label: "Relevance" },
+  { key: "printability", label: "Printability" },
   { key: "name", label: "Name" },
   { key: "price-asc", label: "Price ↑" },
   { key: "price-desc", label: "Price ↓" },
 ];
 
-export function StoreBrowser({ initial, families }: { initial: SlimProduct[]; families: string[] }) {
-  const [products, setProducts] = useState<SlimProduct[]>(initial);
-  const [total, setTotal] = useState<number>(initial.length);
+export function StoreBrowser({ initial, families, initialGuaranteed = false }: { initial: SlimProduct[]; families: string[]; initialGuaranteed?: boolean }) {
+  const seed = initialGuaranteed ? initial.filter((p) => p.printability?.guaranteed) : initial;
+  const [products, setProducts] = useState<SlimProduct[]>(seed);
+  const [total, setTotal] = useState<number>(seed.length);
   const [q, setQ] = useState("");
   const [family, setFamily] = useState<string | null>(null);
   const [freeOnly, setFreeOnly] = useState(false);
   const [creatorOnly, setCreatorOnly] = useState(false);
+  const [guaranteedOnly, setGuaranteedOnly] = useState(initialGuaranteed);
   const [sort, setSort] = useState("relevance");
   const [busy, setBusy] = useState(false);
   const [aiNote, setAiNote] = useState<string | null>(null);
+  const haptics = useHaptics(); // native tap on search/apply (no-op on web)
 
   async function run(opts: { ai?: boolean } = {}) {
     setBusy(true); setAiNote(null);
+    haptics.light();
     try {
       const r = await fetch("/api/catalog-search", {
         method: "POST",
@@ -39,6 +48,7 @@ export function StoreBrowser({ initial, families }: { initial: SlimProduct[]; fa
         body: JSON.stringify({
           q: q.trim() || undefined, family: family || undefined,
           freeOnly: freeOnly || undefined, creatorOnly: creatorOnly || undefined,
+          guaranteedOnly: guaranteedOnly || undefined,
           sort, limit: 48, ai: opts.ai || undefined,
         }),
       });
@@ -76,6 +86,7 @@ export function StoreBrowser({ initial, families }: { initial: SlimProduct[]; fa
         ))}
         <label className="ml-1 inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400"><input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} /> Free tier</label>
         <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400"><input type="checkbox" checked={creatorOnly} onChange={(e) => setCreatorOnly(e.target.checked)} /> Creator designs</label>
+        <label className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-medium"><input type="checkbox" checked={guaranteedOnly} onChange={(e) => setGuaranteedOnly(e.target.checked)} /> Print-Guaranteed</label>
         <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1 text-xs">
           {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
@@ -89,7 +100,8 @@ export function StoreBrowser({ initial, families }: { initial: SlimProduct[]; fa
           <div key={p.slug} className="flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 p-5 hover:border-brand-500 transition-colors">
             {p.creator && <div className="mb-1 text-[10px] font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400">Creator · {p.creator}</div>}
             <Link href={`/store/${p.slug}`} className="font-semibold text-slate-900 dark:text-slate-100 hover:text-brand-600">{p.name}</Link>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 line-clamp-3 flex-1">{p.tagline}</p>
+            {p.printability && <div className="mt-1.5"><PrintabilityBadge printability={p.printability} as="span" /></div>}
+            <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 line-clamp-3 flex-1">{p.tagline}</p>
             <div className="mt-3 flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-brand-600 dark:text-brand-400">{p.fromCents === 0 ? "Free + commercial" : `from $${(p.fromCents / 100).toFixed(2)}`}</span>
               <PrintThisNow slug={p.slug} model={p.model} />
