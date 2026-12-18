@@ -19,8 +19,9 @@ export interface ConsentInsert {
   userId: string;
   /** Legal terms version accepted (LEGAL_VERSION from @crimson-bench/core/legal). */
   version: string;
-  /** What triggered the record. Defaults to "signup". "purchase" = a per-purchase clickwrap. */
-  kind?: "signup" | "first-signin" | "purchase";
+  /** What triggered the record. Defaults to "signup". "purchase" = a per-purchase clickwrap.
+   *  "account-deletion" = a content-free marker that the user requested erasure (5.1.1(v)). */
+  kind?: "signup" | "first-signin" | "purchase" | "account-deletion";
   /** Override the app id (defaults to NEXT_PUBLIC_APP_ID, else "3db"). */
   appId?: string;
   ip?: string | null;

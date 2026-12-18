@@ -1,8 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { SignedIn, SignedOut } from "@clerk/nextjs";
 import { ThemeToggle } from "./ThemeToggle";
 import { useHaptics } from "@crimson-bench/core/mobile-ui";
+
+// Mirrors the root layout: ClerkProvider is only mounted when the publishable key is set, so the
+// <SignedIn>/<SignedOut> account entries are only rendered when Clerk is actually configured.
+const CLERK_CONFIGURED = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
 const nav = {
   Capabilities: [
@@ -33,6 +38,7 @@ const nav = {
     { label: "Materials Datasheets", href: "/materials", desc: "20 materials, real data" },
     { label: "Tolerance Calculator", href: "/tools/tolerance-calculator", desc: "GD&T Monte-Carlo · shareable" },
     { label: "Cost Estimator", href: "/tools/cost-estimator", desc: "No login required" },
+    { label: "Quote Optimizer", href: "/quote/optimize", desc: "One upload → cheapest/fastest/best across all 5 processes" },
     { label: "Material Wizard (AI)", href: "/tools/material-wizard", desc: "Claude-ranked recommendations" },
     { label: "Text to 3D (AI)", href: "/tools/text-to-3d", desc: "Describe a part → printable STL" },
     { label: "Remix a model (AI)", href: "/tools/remix", desc: "“Make it 15% bigger, add two M4 tabs” → new STL" },
@@ -107,7 +113,18 @@ export function Nav() {
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="M14 14l4 4" /></svg>
           </Link>
           <ThemeToggle />
-          <Link href="/login" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
+          {CLERK_CONFIGURED ? (
+            <>
+              <SignedOut>
+                <Link href="/sign-in" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
+              </SignedOut>
+              <SignedIn>
+                <Link href="/dashboard/settings" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Account</Link>
+              </SignedIn>
+            </>
+          ) : (
+            <Link href="/login" className="hidden sm:inline-block px-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">Sign in</Link>
+          )}
           <Link href="/quote" onClick={() => haptics.light()} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-sm shadow-brand-600/20 transition-colors">
             Get instant quote
           </Link>
@@ -130,7 +147,18 @@ export function Nav() {
               </div>
             </details>
           ))}
-          <Link href="/login" onClick={() => setMobile(false)} className="block text-sm py-2">Sign in</Link>
+          {CLERK_CONFIGURED ? (
+            <>
+              <SignedOut>
+                <Link href="/sign-in" onClick={() => setMobile(false)} className="block text-sm py-2">Sign in</Link>
+              </SignedOut>
+              <SignedIn>
+                <Link href="/dashboard/settings" onClick={() => setMobile(false)} className="block text-sm py-2">Account</Link>
+              </SignedIn>
+            </>
+          ) : (
+            <Link href="/login" onClick={() => setMobile(false)} className="block text-sm py-2">Sign in</Link>
+          )}
         </div>
       )}
     </header>

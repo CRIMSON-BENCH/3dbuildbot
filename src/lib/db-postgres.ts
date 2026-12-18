@@ -238,6 +238,34 @@ export const dbPostgres = {
     async upsert(o: PricingOverride) { const q = await sql(); await q`insert into pricing_overrides (key, value, updated_by_id, updated_at) values (${o.key}, ${o.value}, ${o.updatedById}, ${o.updatedAt}) on conflict (key) do update set value=excluded.value, updated_by_id=excluded.updated_by_id, updated_at=excluded.updated_at`; return o; },
     async delete(key: string) { const q = await sql(); await q`delete from pricing_overrides where key = ${key}`; },
   },
+  account: {
+    // Hard-delete every row tied to this account's team (App Store Guideline 5.1.1(v) + GDPR/CCPA
+    // erasure). Mirrors the file-backed adapter in db.ts. Each delete is tolerant so one missing
+    // table cannot abort the erasure. The Clerk identity itself is deleted by the caller.
+    async deleteAccount({ userId, teamId }: { userId: string; teamId: string }): Promise<Record<string, number>> {
+      const q = await sql();
+      const removed: Record<string, number> = {};
+      const del = async (key: string, run: () => Promise<{ rowCount: number | null }>) => {
+        try { const r = await run(); removed[key] = r.rowCount ?? 0; }
+        catch (e) { console.error(`[account.deleteAccount] ${key} failed`, e); removed[key] = -1; }
+      };
+      await del("parts", () => q`delete from parts where team_id = ${teamId}`);
+      await del("quotes", () => q`delete from quotes where team_id = ${teamId}`);
+      await del("orders", () => q`delete from orders where team_id = ${teamId}`);
+      await del("apiKeys", () => q`delete from api_keys where team_id = ${teamId}`);
+      await del("webhooks", () => q`delete from webhooks where team_id = ${teamId}`);
+      await del("invites", () => q`delete from invites where team_id = ${teamId}`);
+      await del("ndas", () => q`delete from ndas where team_id = ${teamId}`);
+      await del("reviews", () => q`delete from reviews where team_id = ${teamId}`);
+      await del("refunds", () => q`delete from refunds where team_id = ${teamId}`);
+      await del("tickets", () => q`delete from tickets where team_id = ${teamId}`);
+      await del("apiUsage", () => q`delete from api_usage where team_id = ${teamId}`);
+      await del("audit", () => q`delete from audit_events where team_id = ${teamId}`);
+      await del("users", () => q`delete from users where team_id = ${teamId} or id = ${userId}`);
+      await del("teams", () => q`delete from teams where id = ${teamId}`);
+      return removed;
+    },
+  },
 };
 
 // Row → typed object mappers
