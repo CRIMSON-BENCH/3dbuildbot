@@ -1,0 +1,386 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		22EF67F235BC01D93F3A1D4D /* SampleCAD.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F64C6618D4B56B6A0F4A248C /* SampleCAD.usdz */; };
+		3CB8B7B80B73633958EE2A37 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5197A1606B772E113702065D /* Models.swift */; };
+		51D62C5F150F6347E45001EC /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DB56913C338D9E01C84D92F /* AppModel.swift */; };
+		53AF8ABD16CDA74C3AB7E0B8 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FE9FC86F5B434424A66151 /* AccountView.swift */; };
+		6CA249C8DD4D18B9A893E691 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF05D6F9CB335F1E958CE06 /* HomeView.swift */; };
+		7104C085DF0865C108923733 /* ThreeDBuildBotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99B736FAFCDC57466B6D341 /* ThreeDBuildBotApp.swift */; };
+		87DB0BEB331EF980D79C15C8 /* QuoteInspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866926972CC0321239A25337 /* QuoteInspectorView.swift */; };
+		8D2E151D63B654D74BB91F1B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1802808737FCC0106833A0AE /* Theme.swift */; };
+		913853E700717E70A5302C67 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7738FA3A611459CF5A1F2BB6 /* APIClient.swift */; };
+		9C0552E5B90F114742831D5B /* CADVolumeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C307A36FB2BD137D16AEFF0 /* CADVolumeView.swift */; };
+		ECEDEE2215C12496943303B4 /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFA1F57B2174D34E7437F2C5 /* Catalog.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1802808737FCC0106833A0AE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		4C307A36FB2BD137D16AEFF0 /* CADVolumeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CADVolumeView.swift; sourceTree = "<group>"; };
+		4DB56913C338D9E01C84D92F /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		5197A1606B772E113702065D /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		74FE9FC86F5B434424A66151 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		7738FA3A611459CF5A1F2BB6 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		7F15EAC9315E776297D632A5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		866926972CC0321239A25337 /* QuoteInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuoteInspectorView.swift; sourceTree = "<group>"; };
+		9FF05D6F9CB335F1E958CE06 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		D99B736FAFCDC57466B6D341 /* ThreeDBuildBotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDBuildBotApp.swift; sourceTree = "<group>"; };
+		F0A9E88263407EFE5FD3534C /* ThreeDBuildBot.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ThreeDBuildBot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F64C6618D4B56B6A0F4A248C /* SampleCAD.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = SampleCAD.usdz; sourceTree = "<group>"; };
+		FFA1F57B2174D34E7437F2C5 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0361E2791999B53D8FD1D330 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4DB56913C338D9E01C84D92F /* AppModel.swift */,
+				1802808737FCC0106833A0AE /* Theme.swift */,
+				D99B736FAFCDC57466B6D341 /* ThreeDBuildBotApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		19702F9C4425839E9D605F14 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F0A9E88263407EFE5FD3534C /* ThreeDBuildBot.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3236906889A4ADA62B4CD04A /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				7738FA3A611459CF5A1F2BB6 /* APIClient.swift */,
+				5197A1606B772E113702065D /* Models.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		3C85037579CCB3D2E9BFC81F /* Catalog */ = {
+			isa = PBXGroup;
+			children = (
+				FFA1F57B2174D34E7437F2C5 /* Catalog.swift */,
+			);
+			path = Catalog;
+			sourceTree = "<group>";
+		};
+		8272E95A51B4E50F442C5441 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				74FE9FC86F5B434424A66151 /* AccountView.swift */,
+				4C307A36FB2BD137D16AEFF0 /* CADVolumeView.swift */,
+				9FF05D6F9CB335F1E958CE06 /* HomeView.swift */,
+				866926972CC0321239A25337 /* QuoteInspectorView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		DAA5C4EE94D7FAFABD8C5CF2 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7F15EAC9315E776297D632A5 /* Info.plist */,
+				F64C6618D4B56B6A0F4A248C /* SampleCAD.usdz */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F67A93EE183C03F68BC57E8C = {
+			isa = PBXGroup;
+			children = (
+				0361E2791999B53D8FD1D330 /* App */,
+				3C85037579CCB3D2E9BFC81F /* Catalog */,
+				3236906889A4ADA62B4CD04A /* Networking */,
+				DAA5C4EE94D7FAFABD8C5CF2 /* Resources */,
+				8272E95A51B4E50F442C5441 /* Views */,
+				19702F9C4425839E9D605F14 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F326C374B4D74BA5DAA77309 /* ThreeDBuildBot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B31ADBF9B4E8E6B9048A5226 /* Build configuration list for PBXNativeTarget "ThreeDBuildBot" */;
+			buildPhases = (
+				3149C133BC8FB2B0AC3300D6 /* Sources */,
+				357CD94B495E4663EB64F342 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ThreeDBuildBot;
+			packageProductDependencies = (
+			);
+			productName = ThreeDBuildBot;
+			productReference = F0A9E88263407EFE5FD3534C /* ThreeDBuildBot.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		586E75653FDDED38FA0C90E8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					F326C374B4D74BA5DAA77309 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 20B5C7472985853182E0EC7A /* Build configuration list for PBXProject "ThreeDBuildBotVision" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F67A93EE183C03F68BC57E8C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 19702F9C4425839E9D605F14 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F326C374B4D74BA5DAA77309 /* ThreeDBuildBot */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		357CD94B495E4663EB64F342 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22EF67F235BC01D93F3A1D4D /* SampleCAD.usdz in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3149C133BC8FB2B0AC3300D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				913853E700717E70A5302C67 /* APIClient.swift in Sources */,
+				53AF8ABD16CDA74C3AB7E0B8 /* AccountView.swift in Sources */,
+				51D62C5F150F6347E45001EC /* AppModel.swift in Sources */,
+				9C0552E5B90F114742831D5B /* CADVolumeView.swift in Sources */,
+				ECEDEE2215C12496943303B4 /* Catalog.swift in Sources */,
+				6CA249C8DD4D18B9A893E691 /* HomeView.swift in Sources */,
+				3CB8B7B80B73633958EE2A37 /* Models.swift in Sources */,
+				87DB0BEB331EF980D79C15C8 /* QuoteInspectorView.swift in Sources */,
+				8D2E151D63B654D74BB91F1B /* Theme.swift in Sources */,
+				7104C085DF0865C108923733 /* ThreeDBuildBotApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		5D1789718585EBA71C345E21 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Release;
+		};
+		600D5531C267EA0E65050174 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threedbuildbot.app;
+				PRODUCT_NAME = 3DBuildBot;
+				SDKROOT = xros;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Release;
+		};
+		AD2772C423BAD9CB2D547F21 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Debug;
+		};
+		D39518F72302F7D62E26D668 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.threedbuildbot.app;
+				PRODUCT_NAME = 3DBuildBot;
+				SDKROOT = xros;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20B5C7472985853182E0EC7A /* Build configuration list for PBXProject "ThreeDBuildBotVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD2772C423BAD9CB2D547F21 /* Debug */,
+				5D1789718585EBA71C345E21 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B31ADBF9B4E8E6B9048A5226 /* Build configuration list for PBXNativeTarget "ThreeDBuildBot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D39518F72302F7D62E26D668 /* Debug */,
+				600D5531C267EA0E65050174 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 586E75653FDDED38FA0C90E8 /* Project object */;
+}

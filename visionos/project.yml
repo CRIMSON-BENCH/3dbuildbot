@@ -1,0 +1,47 @@
+name: ThreeDBuildBotVision
+options:
+  bundleIdPrefix: com.threedbuildbot
+  createIntermediateGroups: true
+  deploymentTarget:
+    visionOS: "1.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Manual
+    # Simulator builds need no signing; mother signs for device/App Store upload.
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+
+targets:
+  ThreeDBuildBot:
+    type: application
+    platform: visionOS
+    deploymentTarget: "1.0"
+    sources:
+      - path: App
+      - path: Views
+      - path: Networking
+      - path: Catalog
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_NAME: "3DBuildBot"
+        PRODUCT_BUNDLE_IDENTIFIER: com.threedbuildbot.app
+        INFOPLIST_FILE: Resources/Info.plist
+        TARGETED_DEVICE_FAMILY: "7"
+        ENABLE_PREVIEWS: "YES"
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+        GENERATE_INFOPLIST_FILE: "NO"
+
+schemes:
+  ThreeDBuildBot:
+    build:
+      targets:
+        ThreeDBuildBot: all
+    run:
+      config: Debug
+    archive:
+      config: Debug
